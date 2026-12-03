@@ -354,6 +354,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
   const [patientNames,setPatientNames] = useState<Record<string,string>>({})
   const [loading,setLoading] = useState(true)
   const [error,setError] = useState('')
+  const [loadedOrg,setLoadedOrg]=useState('')
   const requestId=useRef(0)
 
   async function load() {
@@ -389,10 +390,11 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     setOrders((orderRows.data||[]) as Row[]);setInvoices((invoiceRows.data||[]) as Row[]);setPayments((paymentRows.data||[]) as Row[]);setVolume((volumeRows.data||[]) as Row[])
     setAppointments((arows.data||[]) as Row[])
     setPatientNames(Object.fromEntries((patients.data||[]).map((x:any)=>[String(x.id),[x.first_name,x.last_name].filter(Boolean).join(' ')||'Patient'])))
+    setLoadedOrg(org.organizationId)
     setLoading(false)
   }
 
-  useEffect(()=>{requestId.current++;setStats({appointments:0,patients:0,conversations:0,timeEntries:0,visitsMonth:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0});setAppointments([]);setPatientNames({});setOrders([]);setInvoices([]);setVolume([]);setPayments([]);void load();return()=>{requestId.current++}},[org?.organizationId])
+  useEffect(()=>{requestId.current++;setLoadedOrg('');setStats({appointments:0,patients:0,conversations:0,timeEntries:0,visitsMonth:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0});setAppointments([]);setPatientNames({});setOrders([]);setInvoices([]);setVolume([]);setPayments([]);void load();return()=>{requestId.current++}},[org?.organizationId])
 
 
   const today=new Date()
@@ -429,6 +431,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     ...(canUseCommunications?[{to:'/inbox',name:lang==='es'?'Bandeja':'Communications',desc:lang==='es'?'Mensajes y seguimiento':'Messages and follow-up',Icon:MessageSquareText}]:[]),
   ]
 
+  if(org&&loadedOrg!==org.organizationId)return <section className="page oc-showcase-dashboard"><div className="live-loading" role="status">{lang==='es'?'Cargando datos del consultorio…':'Loading practice dashboard…'}</div></section>
   return <section className="page overview-page oc-showcase-dashboard">
     <header className="oc-home-header">
       <div><h1>{lang==='es'?'Buenos días':'Good morning'}{session.user.user_metadata?.full_name?', '+String(session.user.user_metadata.full_name):''}.</h1><p>{lang==='es'?'Tu consultorio visual de un vistazo.':'Your eye care practice at a glance.'}</p></div>
