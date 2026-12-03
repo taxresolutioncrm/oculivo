@@ -345,7 +345,11 @@ export function LiveModulePage({path,title,description,session,lang}:{path:strin
 
 export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
   const {org,error:orgError,loading:orgLoading} = useOrg(session)
-  const [stats,setStats] = useState({appointments:0,patients:0,conversations:0,timeEntries:0})
+  const [stats,setStats] = useState({appointments:0,patients:0,conversations:0,timeEntries:0,visitsMonth:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0})
+  const [orders,setOrders]=useState<Row[]>([])
+  const [invoices,setInvoices]=useState<Row[]>([])
+  const [volume,setVolume]=useState<Row[]>([])
+  const [payments,setPayments]=useState<Row[]>([])
   const [appointments,setAppointments] = useState<Row[]>([])
   const [patientNames,setPatientNames] = useState<Record<string,string>>({})
   const [loading,setLoading] = useState(true)
@@ -355,20 +359,31 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     if (!org) {setLoading(false);return}
     setLoading(true); setError('')
     const canReadCommunications=['owner','admin','manager','provider','staff'].includes(org.role)
-    const [a,p,c,t,arows] = await Promise.all([
-      supabase.from('appointments').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId),
+    const today=new Date();const dayStart=new Date(today.getFullYear(),today.getMonth(),today.getDate()).toISOString();const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).toISOString();const monthStart=new Date(today.getFullYear(),today.getMonth(),1).toISOString();const nextMonth=new Date(today.getFullYear(),today.getMonth()+1,1).toISOString();const sixMonthStart=new Date(today.getFullYear(),today.getMonth()-5,1).toISOString()
+    const canSeeBilling=['owner','admin','manager','billing'].includes(org.role)
+    const [a,p,c,t,arows,visitMonth,orderMonth,orderRows,invoiceRows,paymentRows,volumeRows,teamCount,invoiceCount] = await Promise.all([
+      supabase.from('appointments').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId).gte('starts_at',dayStart).lt('starts_at',tomorrow),
       supabase.from('patients').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId),
       canReadCommunications
         ? supabase.from('communication_threads').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId)
         : Promise.resolve({count:0,error:null}),
       supabase.from('time_entries').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId),
-      supabase.from('appointments').select('id,patient_id,starts_at,ends_at,status,appointment_type,room').eq('organization_id',org.organizationId).gte('starts_at',new Date().toISOString()).order('starts_at',{ascending:true}).limit(8),
+      supabase.from('appointments').select('id,patient_id,starts_at,ends_at,status,appointment_type,room').eq('organization_id',org.organizationId).gte('starts_at',dayStart).lt('starts_at',tomorrow).order('starts_at',{ascending:true}).limit(8),
+      supabase.from('appointments').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId).gte('starts_at',monthStart).lt('starts_at',nextMonth),
+      supabase.from('optical_orders').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId).gte('created_at',monthStart).lt('created_at',nextMonth),
+      supabase.from('optical_orders').select('id,status,created_at').eq('organization_id',org.organizationId).order('created_at',{ascending:false}).limit(150),
+      canSeeBilling?supabase.from('invoices').select('id,patient_amount,amount_paid,subtotal').eq('organization_id',org.organizationId).order('created_at',{ascending:false}).limit(150):Promise.resolve({data:[],error:null}),
+      canSeeBilling?supabase.from('payments').select('id,amount,created_at').eq('organization_id',org.organizationId).gte('created_at',monthStart).lt('created_at',nextMonth).limit(500):Promise.resolve({data:[],error:null}),
+      supabase.from('appointments').select('id,starts_at').eq('organization_id',org.organizationId).gte('starts_at',sixMonthStart).limit(1000),
+      supabase.from('team_messages').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId),
+      canSeeBilling?supabase.from('invoices').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId):Promise.resolve({count:0,error:null}),
     ])
     const ids = [...new Set((arows.data||[]).map((row:any)=>String(row.patient_id||'')).filter(Boolean))]
     const patients = ids.length ? await supabase.from('patients').select('id,first_name,last_name').eq('organization_id',org.organizationId).in('id',ids) : {data:[],error:null}
-    const firstError = a.error || p.error || c.error || t.error || arows.error || patients.error
+    const firstError = a.error || p.error || c.error || t.error || arows.error || patients.error || visitMonth.error || orderMonth.error || orderRows.error || invoiceRows.error || paymentRows.error || volumeRows.error || teamCount.error || invoiceCount.error
     if (firstError) setError(firstError.message)
-    setStats({appointments:a.count||0,patients:p.count||0,conversations:c.count||0,timeEntries:t.count||0})
+    setStats({appointments:a.count||0,patients:p.count||0,conversations:c.count||0,timeEntries:t.count||0,visitsMonth:visitMonth.count||0,ordersMonth:orderMonth.count||0,ordersTotal:(orderRows.data||[]).length,billingCollected:(paymentRows.data||[]).reduce((sum:any,r:any)=>sum+Number(r.amount||0),0),invoiceCount:invoiceCount.count||0,teamMessages:teamCount.count||0})
+    setOrders((orderRows.data||[]) as Row[]);setInvoices((invoiceRows.data||[]) as Row[]);setPayments((paymentRows.data||[]) as Row[]);setVolume((volumeRows.data||[]) as Row[])
     setAppointments((arows.data||[]) as Row[])
     setPatientNames(Object.fromEntries((patients.data||[]).map((x:any)=>[String(x.id),[x.first_name,x.last_name].filter(Boolean).join(' ')||'Patient'])))
     setLoading(false)
