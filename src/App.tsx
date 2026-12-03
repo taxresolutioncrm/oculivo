@@ -298,14 +298,15 @@ function Shell({session}:{session:Session}){
     <SearchOverlay session={session} open={searchOpen} onClose={()=>setSearchOpen(false)} lang={lang} role={selectedOrg?.role||''}/>
     <ReleaseHistory open={releaseOpen} onClose={()=>setReleaseOpen(false)}/>
     {canUseTeamChat&&<div className="oculivo-chat-floating">
-      {!assistantOpen&&<button type="button" className="oculivo-chat-fab" aria-label={chatOpen?(lang==='es'?'Cerrar chat del equipo':'Close Team Chat'):(lang==='es'?'Abrir chat del equipo':'Open Team Chat')} aria-expanded={chatOpen} aria-controls="oculivo-floating-chat-panel"
+      <button type="button" className={assistantOpen?'oculivo-chat-fab is-ai-open':'oculivo-chat-fab'} aria-label={chatOpen?(lang==='es'?'Cerrar chat del equipo':'Close Team Chat'):(lang==='es'?'Abrir chat del equipo':'Open Team Chat')} aria-expanded={chatOpen} aria-controls="oculivo-floating-chat-panel"
         onPointerEnter={()=>{void import('./components/LiveModules')}} onFocus={()=>{void import('./components/LiveModules')}} onClick={toggleChat}>
         <MessageSquareText size={20}/><span>{lang==='es'?'Chat del equipo':'Team Chat'}</span>
-      </button>}
+      </button>
       {chatInitialized&&<div className={chatOpen?'oculivo-chat-layer is-open':'oculivo-chat-layer'} aria-hidden={!chatOpen}>
         {chatOpen&&<button type="button" className="oculivo-chat-backdrop" aria-label={lang==='es'?'Cerrar chat del equipo':'Close Team Chat'} onClick={()=>setChatOpen(false)}/>}
         <section className="oculivo-chat-panel" id="oculivo-floating-chat-panel" role="dialog" aria-modal={chatOpen} aria-label={lang==='es'?'Chat del equipo':'Team Chat'} inert={!chatOpen}>
           <header className="oculivo-chat-panel-head"><strong>{lang==='es'?'Chat del equipo':'Team Chat'}</strong><div>
+            {canUseAssistant&&<button type="button" onClick={()=>{setChatOpen(false);setAssistantOpen(true)}} aria-label={lang==='es'?'Abrir asistente de IA':'Open AI Assistant'}><Sparkles size={15}/> AI</button>}
             <button type="button" onClick={()=>{setChatOpen(false);navigate('/team-chat')}}>{lang==='es'?'Página completa':'Full Page'}</button>
             <button type="button" aria-label={lang==='es'?'Cerrar chat':'Close Chat'} onClick={()=>setChatOpen(false)}><X size={19}/></button>
           </div></header>
