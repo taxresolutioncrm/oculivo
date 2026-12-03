@@ -1,0 +1,43 @@
+/* Oculivo floating Team Chat + AI: preserve original chat UI and practice branding */
+.oculivo-chat-floating{position:relative;z-index:110}
+.oculivo-chat-fab,.oculivo-ai-fab{position:fixed;right:20px;z-index:112;min-height:49px;border:0;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 17px;border-radius:17px;color:#fff;box-shadow:0 10px 28px rgba(31,17,79,.24);cursor:pointer;font-size:13px;font-weight:750;transition:transform .14s,box-shadow .14s}
+.oculivo-chat-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(135deg,#5530ce,#8361e8)}
+.oculivo-ai-fab{bottom:calc(83px + env(safe-area-inset-bottom,0px));background:linear-gradient(135deg,#20b7b5,#5740bd)}
+.oculivo-chat-fab:hover,.oculivo-ai-fab:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(31,17,79,.30)}
+.oculivo-chat-fab:focus-visible,.oculivo-ai-fab:focus-visible,.oculivo-chat-panel button:focus-visible{outline:3px solid #ffc968;outline-offset:3px}
+.oculivo-chat-layer:not(.is-open){display:none}
+.oculivo-chat-backdrop{position:fixed;inset:0;z-index:109;border:0;background:rgba(13,12,35,.33);cursor:default}
+.oculivo-chat-panel{position:fixed;z-index:111;right:20px;bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(790px,calc(100vw - 40px));height:min(670px,calc(100dvh - 105px));display:flex;flex-direction:column;overflow:hidden;border-radius:17px;border:1px solid #dbd7ed;background:#f7f8fc;box-shadow:0 25px 75px rgba(14,13,46,.33)}
+.oculivo-chat-panel-head{height:56px;flex:0 0 56px;background:#18162e;color:#fff;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.oculivo-chat-panel-head strong{font-size:14px;font-weight:800}
+.oculivo-chat-panel-head>div{display:flex;gap:8px;align-items:center}
+.oculivo-chat-panel-head button{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:7px 11px;border:1px solid #55506f;color:#fff;background:#2a2644;border-radius:9px;font-size:12px;cursor:pointer}
+.oculivo-chat-panel-head button:last-child{width:36px;padding:5px}
+.oculivo-chat-panel-content{flex:1;min-height:0;min-width:0;overflow:hidden;padding:12px}
+.oc-chat-embedded{height:100%;min-height:0;min-width:0;padding:0!important;margin:0!important;display:flex;flex-direction:column}
+.oc-chat-embedded .chat-layout{flex:1;min-height:0;grid-template-columns:minmax(160px,210px) minmax(0,1fr);gap:9px}
+.oc-chat-embedded .chat-channels,.oc-chat-embedded .chat-main{min-height:0;height:100%;min-width:0}
+.oc-chat-embedded .chat-channels{overflow-y:auto}
+.oc-chat-embedded .chat-main{display:flex;flex-direction:column;overflow:hidden}
+.oc-chat-embedded .chat-messages{flex:1;min-height:0;overflow-y:auto}
+.oc-chat-embedded .chat-compose{flex:0 0 auto}
+.oc-chat-embedded .oc-chat-channel-header{flex:0 0 auto}
+.oculivo-chat-loading{padding:17px;color:#77738e;font-size:13px}
+.oculivo-ai-fab span{font-size:12px;font-weight:850}
+@media(max-width:760px){
+ .oculivo-chat-fab,.oculivo-ai-fab{right:14px;min-height:48px;padding:11px 14px}
+ .oculivo-chat-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ .oculivo-ai-fab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ .oculivo-chat-panel{inset:0;width:100vw;height:100dvh;border:0;border-radius:0;max-height:none}
+ .oculivo-chat-panel-head{height:60px;flex-basis:60px}
+ .oculivo-chat-panel-content{padding:8px}
+ .oc-chat-embedded .chat-layout{grid-template-columns:minmax(110px,32%) minmax(0,1fr);gap:6px}
+ .oc-chat-embedded .chat-channels{padding:7px}
+ .oc-chat-embedded .chat-main{border-radius:9px}
+ .oc-chat-embedded .chat-message{max-width:95%;padding:9px 10px}
+ .oc-chat-embedded .chat-compose{padding:8px;flex-wrap:wrap}
+ .oc-chat-embedded .chat-compose input{min-width:0;width:100%;font-size:16px}
+ .oc-chat-embedded .chat-compose button{min-height:38px}
+}
+@media(max-width:390px){.oculivo-chat-fab span{display:none}.oculivo-chat-fab,.oculivo-ai-fab{width:50px;padding:0;border-radius:16px}}
+@media(prefers-reduced-motion:reduce){.oculivo-chat-fab,.oculivo-ai-fab{transition:none}}
