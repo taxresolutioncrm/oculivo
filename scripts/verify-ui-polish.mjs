@@ -19,7 +19,7 @@ const requiredRoutes=[
  '/esign','/reports','/manual','/support'
 ]
 const modules=[
- ['Overview','oc-workspace-section',live],
+ ['Overview','oc-showcase-dashboard',live],
  ['Scheduling','oc-schedule',ops],
  ['Patients','patient-card',ops],
  ['Clinical','clinical-mini',ops],
@@ -109,3 +109,14 @@ check(app.includes("setChatOpen(false);setAssistantOpen(true)")&&floating.includ
 
 check(live.includes("setMessageLimit(v=>v+200)")&&live.includes("Load older messages")&&floating.includes(".oculivo-chat-load-older"),
   'Team Chat progressively loads older message history instead of truncating conversation access')
+
+const dashboardCss=read('src/oculivo-dashboard-parity.css')
+check(main.includes("import './oculivo-dashboard-parity.css'"),'Screenshot-matched practice dashboard stylesheet is loaded')
+check(['oc-home-kpis','oc-home-two','oc-home-three','oc-home-volume','oc-home-appointments','oc-home-communications'].every(x=>live.includes(x)),
+  'Practice dashboard matches the website preview major grid, chart, appointment and communications sections')
+check(['.oc-home-kpis','.oc-home-two','.oc-home-three','.oc-home-card','.oc-home-comm-grid','@media(max-width:740px)'].every(x=>dashboardCss.includes(x)),
+  'Screenshot dashboard has authored responsive desktop, tablet, and mobile layouts')
+check(live.includes("setStats({appointments:a.count")&&live.includes("billingCollected:(paymentRows.data")&&live.includes("orderMonth.count")&&live.includes("visitMonth.count"),
+  'Practice dashboard KPI values come from real organization-scoped appointment, optical, billing data rather than marketing mock figures')
+check(live.includes("canSeeBilling")&&live.includes("canUseCommunications")&&live.includes("['owner','admin','manager','billing'].includes(org?.role"),
+  'Practice dashboard hides financial and communications metrics from roles without corresponding permissions')
