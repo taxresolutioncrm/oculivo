@@ -199,10 +199,12 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
   async function loadChannels() {
     if (!org) return
     const request=++channelsRequest.current
+    const started=performance.now()
     setChannelsLoading(true)
     const result = await supabase.from('team_channels').select('*').eq('organization_id',org.organizationId).order('created_at',{ascending:true})
     if (request!==channelsRequest.current) return
     setChannelsLoading(false)
+    console.info('[Oculivo chat] channel list loaded in '+Math.round(performance.now()-started)+'ms')
     if (result.error) { setError(result.error.message); return }
     setError('')
     const next = (result.data || []) as Row[]
@@ -212,11 +214,13 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
 
   async function loadMessages(id=channelId) {
     const request=++messagesRequest.current
+    const started=performance.now()
     if (!org || !id) { setMessages([]);setMessagesLoading(false);return }
     setMessagesLoading(true)
     const result = await supabase.from('team_messages').select('*').eq('organization_id',org.organizationId).eq('channel_id',id).order('created_at',{ascending:false}).limit(100)
     if (request!==messagesRequest.current) return
     setMessagesLoading(false)
+    console.info('[Oculivo chat] active conversation loaded in '+Math.round(performance.now()-started)+'ms')
     if (result.error) setError(result.error.message)
     else {setError('');setMessages(((result.data || []) as Row[]).reverse())}
   }
