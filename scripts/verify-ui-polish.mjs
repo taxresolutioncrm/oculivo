@@ -101,3 +101,8 @@ check(live.includes('export function TeamChat')&&live.includes('embedded?:boolea
 check(live.includes(".eq('organization_id',org.organizationId).eq('channel_id',id)")&&live.includes("supabase.removeChannel(subscription)"),'Team Chat history and Realtime remain office-scoped and clean up subscriptions')
 check(floating.includes('.oculivo-chat-panel')&&floating.includes('.oculivo-ai-fab')&&floating.includes('height:100dvh')&&floating.includes('env(safe-area-inset-bottom'),'Floating controls are responsive and mobile chat is full-screen')
 check(workflow.includes('workflow_dispatch:')&&!workflow.includes('  pull_request:')&&!workflow.includes('  push:'),'GitHub Actions verification is manual-only')
+
+check(app.includes('oculivo-team-chat-panel-visible')&&live.includes('[Oculivo chat] channel list loaded in')&&live.includes('[Oculivo chat] active conversation loaded in'),
+  'Team Chat collects real panel, channel-list and conversation loading metrics without logging message content')
+check(app.includes("setChatOpen(false);setAssistantOpen(true)")&&floating.includes('.oculivo-chat-fab.is-ai-open'),
+  'Users can switch between AI and Team Chat without floating control overlaps')
