@@ -304,7 +304,7 @@ function Shell({session}:{session:Session}){
       </button>
       {chatInitialized&&<div className={chatOpen?'oculivo-chat-layer is-open':'oculivo-chat-layer'} aria-hidden={!chatOpen}>
         {chatOpen&&<button type="button" className="oculivo-chat-backdrop" aria-label={lang==='es'?'Cerrar chat del equipo':'Close Team Chat'} onClick={()=>setChatOpen(false)}/>}
-        <section className="oculivo-chat-panel" id="oculivo-floating-chat-panel" role="dialog" aria-modal={chatOpen} aria-label={lang==='es'?'Chat del equipo':'Team Chat'} inert={!chatOpen}>
+        <section className="oculivo-chat-panel" id="oculivo-floating-chat-panel" role="dialog" aria-modal={chatOpen} aria-label={lang==='es'?'Chat del equipo':'Team Chat'}>
           <header className="oculivo-chat-panel-head"><strong>{lang==='es'?'Chat del equipo':'Team Chat'}</strong><div>
             {canUseAssistant&&<button type="button" onClick={()=>{setChatOpen(false);setAssistantOpen(true)}} aria-label={lang==='es'?'Abrir asistente de IA':'Open AI Assistant'}><Sparkles size={15}/> AI</button>}
             <button type="button" onClick={()=>{setChatOpen(false);navigate('/team-chat')}}>{lang==='es'?'Página completa':'Full Page'}</button>
