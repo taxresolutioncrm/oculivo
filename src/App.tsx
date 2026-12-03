@@ -271,7 +271,8 @@ function Shell({session}:{session:Session}){
   const canCreatePatient=['owner','admin','manager','provider','staff'].includes(selectedOrg?.role||'')
   const canUseTeamChat=location.pathname!=='/team-chat'&&orgReady&&!orgError&&Boolean(selectedOrg?.id)&&['owner','admin','manager','provider','staff','billing','read_only'].includes(selectedOrg?.role||'')
   const canUseAssistant=orgReady&&!orgError&&Boolean(selectedOrg?.id)&&selectedOrg?.role!=='read_only'
-  function toggleChat(){setChatInitialized(true);setChatOpen(v=>!v);setAssistantOpen(false)}
+  function toggleChat(){if(!chatOpen)performance.mark('oculivo-team-chat-open');setChatInitialized(true);setChatOpen(v=>!v);setAssistantOpen(false)}
+  useEffect(()=>{if(!chatOpen)return;const raf=requestAnimationFrame(()=>requestAnimationFrame(()=>{const entries=performance.getEntriesByName('oculivo-team-chat-open','mark');if(!entries.length)return;performance.measure('oculivo-team-chat-panel-visible','oculivo-team-chat-open');const measure=performance.getEntriesByName('oculivo-team-chat-panel-visible','measure').at(-1);if(measure)console.info('[Oculivo chat] panel visible in '+Math.round(measure.duration)+'ms');performance.clearMarks('oculivo-team-chat-open');performance.clearMeasures('oculivo-team-chat-panel-visible')}));return()=>cancelAnimationFrame(raf)},[chatOpen])
   function toggleAi(){setAssistantOpen(v=>!v);setChatOpen(false)}
   useEffect(()=>{const onEscape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setChatOpen(false);setAssistantOpen(false)}};document.addEventListener('keydown',onEscape);return()=>document.removeEventListener('keydown',onEscape)},[])
   useEffect(()=>{setChatOpen(false);setAssistantOpen(false);setChatInitialized(false)},[selectedOrg?.id])
