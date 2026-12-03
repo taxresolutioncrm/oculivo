@@ -48,8 +48,8 @@ const navGroups:{key:NavItem['group'];en:string;es:string}[]=[
 ]
 
 const labels:Record<Lang,Record<string,string>> = {
-  en:{overview:'Overview',schedule:'Schedule',patients:'Patients',clinical:'Clinical',optical:'Optical',inbox:'Inbox',emailBlast:'Email Blast',phone:'Phone',teamChat:'Team Chat',timeclock:'Timeclock',billing:'Billing & Reports',documents:'Documents',eSign:'E-Signatures',reports:'Reports',manual:'Manual',support:'Support',practice:'PRACTICE',yourPractice:'Your practice',needHelp:'Need help?',contactSupport:'Contact RomyLabs support',search:'Search patients, calls, orders, messages...',call:'Call',newPatient:'New patient'},
-  es:{overview:'Resumen',schedule:'Agenda',patients:'Pacientes',clinical:'Clínica',optical:'Óptica',inbox:'Bandeja',emailBlast:'Envío masivo',phone:'Teléfono',teamChat:'Chat del equipo',timeclock:'Reloj',billing:'Facturación e informes',documents:'Documentos',eSign:'Firmas electrónicas',reports:'Reportes',manual:'Manual',support:'Soporte',practice:'CONSULTORIO',yourPractice:'Tu consultorio',needHelp:'¿Necesitas ayuda?',contactSupport:'Contactar soporte de RomyLabs',search:'Buscar pacientes, llamadas, órdenes, mensajes...',call:'Llamar',newPatient:'Nuevo paciente'}
+  en:{overview:'Dashboard',schedule:'Appointments',patients:'Patients',clinical:'Clinical',optical:'Optical Orders',inbox:'Communications',emailBlast:'Email Blast',phone:'Phone',teamChat:'Team Chat',timeclock:'Timeclock',billing:'Billing & Reports',documents:'Documents',eSign:'E-Signatures',reports:'Reports',manual:'Manual',support:'Support',practice:'PRACTICE',yourPractice:'Your practice',needHelp:'Need help?',contactSupport:'Contact RomyLabs support',search:'Search patients, calls, orders, messages...',call:'Call',newPatient:'New patient'},
+  es:{overview:'Panel',schedule:'Citas',patients:'Pacientes',clinical:'Clínica',optical:'Órdenes ópticas',inbox:'Comunicaciones',emailBlast:'Envío masivo',phone:'Teléfono',teamChat:'Chat del equipo',timeclock:'Reloj',billing:'Facturación e informes',documents:'Documentos',eSign:'Firmas electrónicas',reports:'Reportes',manual:'Manual',support:'Soporte',practice:'CONSULTORIO',yourPractice:'Tu consultorio',needHelp:'¿Necesitas ayuda?',contactSupport:'Contactar soporte de RomyLabs',search:'Buscar pacientes, llamadas, órdenes, mensajes...',call:'Llamar',newPatient:'Nuevo paciente'}
 }
 
 const moduleCopy:Record<Lang,Record<string,[string,string]>> = {
@@ -296,6 +296,13 @@ function Shell({session}:{session:Session}){
       <div className="context-strip"><div><span>{lang==='es'?'ESPACIO DE TRABAJO':'WORKSPACE'}</span><strong>{currentLabel}</strong></div><div className="context-strip-meta"><span className="context-live-dot"/><span>{selectedOrg?.name||t.yourPractice}</span><span className="context-role">{selectedOrg?.role||'member'}</span></div></div>
       {!orgReady?<div className="live-loading" role="status">{lang==='es'?'Cargando consultorio…':'Loading your practice…'}</div>:orgError?<div className="wf-alert" role="alert">{orgError}</div>:<Routes><Route path="/" element={<LiveOverview session={session} lang={lang}/>}/><Route path="/email-blast" element={canAccessPath('/email-blast',selectedOrg?.role||'')?<EmailBlastPage lang={lang}/>:<Navigate to="/" replace/>}/><Route path="/esign" element={canAccessPath('/esign',selectedOrg?.role||'')?<ESignaturesPage lang={lang}/>:<Navigate to="/" replace/>}/>{Object.entries(moduleCopy[lang]).map(([path,[title,description]])=><Route key={path} path={path} element={canAccessPath(path,selectedOrg?.role||'')?<LiveModulePage path={path} title={title} description={description} session={session} lang={lang}/>:<Navigate to="/" replace/>}/>) }<Route path="*" element={<Navigate to="/" replace/>}/></Routes>}
     </div>
+    <nav className="oc-mobile-tabs" aria-label={lang==='es'?'Navegación móvil':'Mobile navigation'}>
+      <NavLink end to="/" className={({isActive})=>isActive?'active':''}><LayoutDashboard size={20}/><span>{lang==='es'?'Inicio':'Dashboard'}</span></NavLink>
+      <NavLink to="/patients" className={({isActive})=>isActive?'active':''}><Users size={20}/><span>{lang==='es'?'Pacientes':'Patients'}</span></NavLink>
+      <NavLink to="/schedule" className={({isActive})=>isActive?'active':''}><CalendarDays size={20}/><span>{lang==='es'?'Citas':'Appointments'}</span></NavLink>
+      <NavLink to="/optical" className={({isActive})=>isActive?'active':''}><Glasses size={20}/><span>{lang==='es'?'Óptica':'Optical'}</span></NavLink>
+      <button type="button" onClick={()=>setOpen(true)}><Menu size={20}/><span>{lang==='es'?'Más':'More'}</span></button>
+    </nav>
     <SearchOverlay session={session} open={searchOpen} onClose={()=>setSearchOpen(false)} lang={lang} role={selectedOrg?.role||''}/>
     <ReleaseHistory open={releaseOpen} onClose={()=>setReleaseOpen(false)}/>
     {canUseTeamChat&&<div className="oculivo-chat-floating">
