@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { CalendarDays, MessageSquareText, Plus, RefreshCw, Send, Users, Glasses, CircleDollarSign, BarChart3, ArrowUpRight } from 'lucide-react'
@@ -354,8 +354,10 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
   const [patientNames,setPatientNames] = useState<Record<string,string>>({})
   const [loading,setLoading] = useState(true)
   const [error,setError] = useState('')
+  const requestId=useRef(0)
 
   async function load() {
+    const request=++requestId.current
     if (!org) {setLoading(false);return}
     setLoading(true); setError('')
     const canReadCommunications=['owner','admin','manager','provider','staff'].includes(org.role)
@@ -380,6 +382,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     ])
     const ids = [...new Set((arows.data||[]).map((row:any)=>String(row.patient_id||'')).filter(Boolean))]
     const patients = ids.length ? await supabase.from('patients').select('id,first_name,last_name').eq('organization_id',org.organizationId).in('id',ids) : {data:[],error:null}
+    if(request!==requestId.current)return
     const firstError = a.error || p.error || c.error || t.error || arows.error || patients.error || visitMonth.error || orderMonth.error || orderRows.error || invoiceRows.error || paymentRows.error || volumeRows.error || teamCount.error || invoiceCount.error
     if (firstError) setError(firstError.message)
     setStats({appointments:a.count||0,patients:p.count||0,conversations:c.count||0,timeEntries:t.count||0,visitsMonth:visitMonth.count||0,ordersMonth:orderMonth.count||0,ordersTotal:(orderRows.data||[]).length,billingCollected:(paymentRows.data||[]).reduce((sum:any,r:any)=>sum+Number(r.amount||0),0),invoiceCount:invoiceCount.count||0,teamMessages:teamCount.count||0})
@@ -389,7 +392,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     setLoading(false)
   }
 
-  useEffect(()=>{void load()},[org?.organizationId])
+  useEffect(()=>{requestId.current++;setStats({appointments:0,patients:0,conversations:0,timeEntries:0,visitsMonth:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0});setAppointments([]);setPatientNames({});setOrders([]);setInvoices([]);setVolume([]);setPayments([]);void load();return()=>{requestId.current++}},[org?.organizationId])
 
 
   const today=new Date()
