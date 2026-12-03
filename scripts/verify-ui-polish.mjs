@@ -89,3 +89,15 @@ check(billingOverview.includes("claimsMTD=sum(claims.filter")&&billingOverview.i
   'Submitted claims MTD displays actual claim dollar amounts rather than claim counts')
 check(read('src/App.tsx').includes("billing:'Billing & Reports'"),
   'Billing navigation identifies the new Billing & Reports dashboard')
+
+const floating=read('src/chat-floating.css')
+const workflow=read('.github/workflows/oculivo-crm-build-gate.yml')
+check(app.includes('className="oculivo-chat-fab"')&&app.includes('className="oculivo-ai-fab"'),'Team Chat and AI are accessible through floating launchers')
+check(app.includes('onPointerEnter')&&app.includes('onFocus')&&app.includes("import('./components/LiveModules')"),'Chat module is available without first-click network initialization')
+check(app.includes('setChatOpen(v=>!v);setAssistantOpen(false)')&&app.includes('setAssistantOpen(v=>!v);setChatOpen(false)'),'AI and chat close one another')
+check(app.includes('aria-controls="oculivo-floating-chat-panel"')&&app.includes("navigate('/team-chat')")&&app.includes("event.key==='Escape'"),'Floating Chat supports toggle, full page and Escape')
+check(app.includes("location.pathname!=='/team-chat'")&&app.includes('setChatInitialized(false)'),'Full page chat prevents duplicate embedded subscriptions')
+check(live.includes('export function TeamChat')&&live.includes('embedded?:boolean')&&live.includes('channelsRequest.current')&&live.includes('messagesRequest.current'),'Chat embeds existing secure workflows and ignores stale responses')
+check(live.includes(".eq('organization_id',org.organizationId).eq('channel_id',id)")&&live.includes("supabase.removeChannel(subscription)"),'Team Chat history and Realtime remain office-scoped and clean up subscriptions')
+check(floating.includes('.oculivo-chat-panel')&&floating.includes('.oculivo-ai-fab')&&floating.includes('height:100dvh')&&floating.includes('env(safe-area-inset-bottom'),'Floating controls are responsive and mobile chat is full-screen')
+check(workflow.includes('workflow_dispatch:')&&!workflow.includes('  pull_request:')&&!workflow.includes('  push:'),'GitHub Actions verification is manual-only')
