@@ -182,7 +182,7 @@ function GenericLivePage({path,title,description,session,lang}:{path:string;titl
   </section>
 }
 
-function TeamChat({session,lang}:{session:Session;lang:'en'|'es'}) {
+export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en'|'es';embedded?:boolean}) {
   const {org,error:orgError,loading:orgLoading} = useOrg(session)
   const [channels,setChannels] = useState<Row[]>([])
   const [channelId,setChannelId] = useState('')
@@ -191,26 +191,38 @@ function TeamChat({session,lang}:{session:Session;lang:'en'|'es'}) {
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   const [newChannel,setNewChannel] = useState('')
+  const [channelsLoading,setChannelsLoading] = useState(false)
+  const [messagesLoading,setMessagesLoading] = useState(false)
+  const channelsRequest = useRef(0)
+  const messagesRequest = useRef(0)
 
   async function loadChannels() {
     if (!org) return
+    const request=++channelsRequest.current
+    setChannelsLoading(true)
     const result = await supabase.from('team_channels').select('*').eq('organization_id',org.organizationId).order('created_at',{ascending:true})
+    if (request!==channelsRequest.current) return
+    setChannelsLoading(false)
     if (result.error) { setError(result.error.message); return }
     setError('')
     const next = (result.data || []) as Row[]
     setChannels(next)
-    if (!channelId && next[0]?.id) setChannelId(String(next[0].id))
+    setChannelId(current=>next.some(c=>String(c.id)===current)?current:(next[0]?.id?String(next[0].id):''))
   }
 
   async function loadMessages(id=channelId) {
-    if (!org || !id) { setMessages([]); return }
-    const result = await supabase.from('team_messages').select('*').eq('organization_id',org.organizationId).eq('channel_id',id).order('created_at',{ascending:true}).limit(200)
+    const request=++messagesRequest.current
+    if (!org || !id) { setMessages([]);setMessagesLoading(false);return }
+    setMessagesLoading(true)
+    const result = await supabase.from('team_messages').select('*').eq('organization_id',org.organizationId).eq('channel_id',id).order('created_at',{ascending:false}).limit(100)
+    if (request!==messagesRequest.current) return
+    setMessagesLoading(false)
     if (result.error) setError(result.error.message)
-    else setMessages((result.data || []) as Row[])
+    else {setError('');setMessages(((result.data || []) as Row[]).reverse())}
   }
 
-  useEffect(()=>{setChannelId('');setMessages([]);void loadChannels()},[org?.organizationId])
-  useEffect(()=>{void loadMessages(channelId)},[channelId,org?.organizationId])
+  useEffect(()=>{channelsRequest.current++;messagesRequest.current++;setChannels([]);setChannelId('');setMessages([]);void loadChannels();return()=>{channelsRequest.current++;messagesRequest.current++}},[org?.organizationId])
+  useEffect(()=>{messagesRequest.current++;setMessages([]);void loadMessages(channelId)},[channelId,org?.organizationId])
 
   // Live updates are scoped to the active practice and channel.
   // PostgreSQL RLS remains the authoritative authorization boundary.
@@ -287,13 +299,14 @@ function TeamChat({session,lang}:{session:Session;lang:'en'|'es'}) {
     setBusy(false)
   }
 
-  return <section className="page">
-    <div className="page-head"><div><span className="date-kicker">{lang==='es'?'CHAT DEL EQUIPO EN VIVO':'LIVE TEAM CHAT'}</span><h1>{lang==='es'?'Chat del equipo':'Team Chat'}</h1><p>{lang==='es'?'Canales del consultorio y conversaciones internas del personal.':'Practice channels and internal staff conversations.'}</p></div><button className="refresh-button" onClick={()=>{void loadChannels();void loadMessages()}}><RefreshCw size={15}/>{lang==='es'?'Actualizar':'Refresh'}</button></div>
+  return <section className={embedded?'page oc-chat-embedded':'page'}>
+    {!embedded&&<div className="page-head"><div><span className="date-kicker">{lang==='es'?'CHAT DEL EQUIPO EN VIVO':'LIVE TEAM CHAT'}</span><h1>{lang==='es'?'Chat del equipo':'Team Chat'}</h1><p>{lang==='es'?'Canales del consultorio y conversaciones internas del personal.':'Practice channels and internal staff conversations.'}</p></div><button className="refresh-button" onClick={()=>{void loadChannels();void loadMessages()}}><RefreshCw size={15}/>{lang==='es'?'Actualizar':'Refresh'}</button></div>}
     {orgLoading ? <div className="live-loading">{lang==='es'?'Cargando chat del equipo…':'Loading team chat…'}</div> : orgError ? <ErrorBox message={orgError} lang={lang}/> :
     <div className="chat-layout">
       <aside className="chat-channels">
         <div className="chat-channel-title"><strong>{lang==='es'?'Canales':'Channels'}</strong>{['owner','admin'].includes(org?.role||'')&&!channels.length&&<button onClick={()=>void createChannel('general')} disabled={busy}><Plus size={14}/>General</button>}</div>
         {['owner','admin'].includes(org?.role||'')&&<form className="chat-channel-create" onSubmit={e=>{e.preventDefault();void createChannel(newChannel)}}><input value={newChannel} onChange={e=>setNewChannel(e.target.value)} placeholder={lang==='es'?'Nuevo canal':'New channel'}/><button type="submit" disabled={busy||!newChannel.trim()}><Plus size={13}/></button></form>}
+        {channelsLoading&&!channels.length&&<div className="oculivo-chat-loading" role="status">{lang==='es'?'Cargando canales…':'Loading channels…'}</div>}
         {channels.map(c=><button key={String(c.id)} className={channelId===String(c.id)?'active':''} onClick={()=>setChannelId(String(c.id))}># {text(c.name)||(lang==='es'?'canal':'channel')}{c.is_private===true?' 🔒':''}</button>)}
       </aside>
       <section className="panel chat-main">
@@ -301,7 +314,7 @@ function TeamChat({session,lang}:{session:Session;lang:'en'|'es'}) {
         {!channelId ? <Empty message={lang==='es'?'Aún no hay canal del equipo':'No team channel yet'} lang={lang}/> :
         <>
           <header className="oc-chat-channel-header"><div><span>{lang==='es'?'CANAL DEL CONSULTORIO':'PRACTICE CHANNEL'}</span><h2># {text(channels.find(c=>String(c.id)===channelId)?.name)||(lang==='es'?'general':'general')}</h2></div><small>{lang==='es'?'Mensajes internos del equipo':'Private team collaboration'}</small></header>
-          <div className="chat-messages">{messages.length ? messages.map((m,i)=><div className={String(m.sender_id)===session.user.id?'chat-message mine':'chat-message'} key={text(m.id)||String(i)}><div><strong>{String(m.sender_id)===session.user.id?(lang==='es'?'Tú':'You'):(lang==='es'?'Miembro del equipo':'Team member')}</strong><span>{text(m.created_at).replace('T',' ').slice(0,16)}</span></div><p>{text(m.body)}</p></div>) : <Empty message={lang==='es'?'Aún no hay mensajes':'No messages yet'} lang={lang}/>}</div>
+          <div className="chat-messages">{messagesLoading&&!messages.length?<div className="oculivo-chat-loading" role="status">{lang==='es'?'Cargando mensajes…':'Loading messages…'}</div>:messages.length ? messages.map((m,i)=><div className={String(m.sender_id)===session.user.id?'chat-message mine':'chat-message'} key={text(m.id)||String(i)}><div><strong>{String(m.sender_id)===session.user.id?(lang==='es'?'Tú':'You'):(lang==='es'?'Miembro del equipo':'Team member')}</strong><span>{text(m.created_at).replace('T',' ').slice(0,16)}</span></div><p>{text(m.body)}</p></div>) : <Empty message={lang==='es'?'Aún no hay mensajes':'No messages yet'} lang={lang}/>}</div>
           {org?.role==='read_only'?<div className="inbox-readonly-note">{lang==='es'?'Tu rol tiene acceso de solo lectura.':'Your role has read-only access.'}</div>:<form className="chat-compose" onSubmit={sendMessage}><input value={body} onChange={e=>setBody(e.target.value)} placeholder={lang==='es'?'Mensaje al equipo…':'Message the team…'} /><button type="submit" disabled={busy || !body.trim()}><Send size={16}/>{lang==='es'?'Enviar':'Send'}</button></form>}
         </>}
       </section>
