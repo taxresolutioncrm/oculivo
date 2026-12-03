@@ -8,7 +8,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
-import { LiveModulePage, LiveOverview } from './components/LiveModules'
+import { LiveModulePage, LiveOverview, TeamChat } from './components/LiveModules'
 import AssistantDrawer from './components/AssistantDrawer'
 import ReleaseHistory from './components/ReleaseHistory'
 import { release } from './release'
@@ -212,6 +212,8 @@ function Shell({session}:{session:Session}){
   const [open,setOpen]=useState(false)
   const [searchOpen,setSearchOpen]=useState(false)
   const [assistantOpen,setAssistantOpen]=useState(false)
+  const [chatOpen,setChatOpen]=useState(false)
+  const [chatInitialized,setChatInitialized]=useState(false)
   const [releaseOpen,setReleaseOpen]=useState(false)
   const [orgMenuOpen,setOrgMenuOpen]=useState(false)
   const [orgs,setOrgs]=useState<OrgOption[]>([])
@@ -267,6 +269,12 @@ function Shell({session}:{session:Session}){
   const currentNav=nav.find(item=>item.path===location.pathname)||nav[0]
   const currentLabel=t[currentNav.key]||t.overview
   const canCreatePatient=['owner','admin','manager','provider','staff'].includes(selectedOrg?.role||'')
+  const canUseTeamChat=orgReady&&!orgError&&Boolean(selectedOrg?.id)&&['owner','admin','manager','provider','staff','billing','read_only'].includes(selectedOrg?.role||'')
+  const canUseAssistant=orgReady&&!orgError&&Boolean(selectedOrg?.id)&&selectedOrg?.role!=='read_only'
+  function toggleChat(){setChatInitialized(true);setChatOpen(v=>!v);setAssistantOpen(false)}
+  function toggleAi(){setAssistantOpen(v=>!v);setChatOpen(false)}
+  useEffect(()=>{const onEscape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setChatOpen(false);setAssistantOpen(false)}};document.addEventListener('keydown',onEscape);return()=>document.removeEventListener('keydown',onEscape)},[])
+  useEffect(()=>{setChatOpen(false);setAssistantOpen(false);setChatInitialized(false)},[selectedOrg?.id])
   function chooseOrg(id:string){localStorage.setItem('oculivo-org-id',id);setSelectedOrgId(id);setOrgMenuOpen(false);window.dispatchEvent(new CustomEvent('oculivo-org-change',{detail:id}))}
   function openNewPatient(){navigate('/patients?new=1')}
   async function signOut(){await supabase.auth.signOut()}
@@ -277,7 +285,7 @@ function Shell({session}:{session:Session}){
       <div className="practice-wrap"><button className="practice-switch" onClick={()=>setOrgMenuOpen(v=>!v)} aria-expanded={orgMenuOpen}><div className="practice-icon">O</div><div><span>{t.practice}</span><strong>{selectedOrg?.name||t.yourPractice}</strong></div><ChevronDown size={14}/></button>{orgMenuOpen&&<div className="practice-menu">{orgs.map(org=><button key={org.id} className={org.id===selectedOrgId?'active':''} onClick={()=>chooseOrg(org.id)}><strong>{org.name}</strong><span>{org.role}</span></button>)}</div>}</div>
       <nav className="sidebar-nav-scroll" aria-label={lang==='es'?'Navegación principal':'Primary navigation'}>{navGroups.map(group=><div className="nav-section" key={group.key}><div className="nav-section-label">{lang==='es'?group.es:group.en}</div>{nav.filter(item=>item.group===group.key&&canAccessPath(item.path,selectedOrg?.role||'')).map(({key,path,icon:Icon})=><button type="button" key={path} className={location.pathname===path?'nav-item active':'nav-item'} aria-current={location.pathname===path?'page':undefined} onClick={()=>{setOpen(false);navigate(path)}}><Icon size={18}/><span>{t[key]}</span></button>)}</div>)}</nav>
       <div className="sidebar-spacer"/>
-      <button className="sidebar-ai" onClick={()=>setAssistantOpen(true)}><Sparkles size={16}/><div><strong>{lang==='es'?'Preguntar a Oculivo':'Ask Oculivo'}</strong><small>{lang==='es'?'Asistente de IA':'AI practice assistant'}</small></div></button>
+
       <button type="button" className="help-card" onClick={()=>navigate('/support')}><span>?</span><div><strong>{t.needHelp}</strong><small>{t.contactSupport}</small></div></button>
       <button type="button" className="oculivo-version" onClick={()=>setReleaseOpen(true)} aria-label="Open Oculivo release history">{release.product} · v{release.version}</button>
       <div className="sidebar-foot"><div className="user-chip"><div className="avatar">{name.slice(0,1).toUpperCase()}</div><div><strong>{session.user.email||'Practice owner'}</strong><span>{selectedOrg?.role|| (lang==='es'?'Usuario autenticado':'Authenticated user')}</span></div></div><button className="logout-button" onClick={()=>void signOut()} aria-label={lang==='es'?'Cerrar sesión':'Sign out'} title={lang==='es'?'Cerrar sesión':'Sign out'}><LogOut size={16}/></button></div>
@@ -289,7 +297,27 @@ function Shell({session}:{session:Session}){
     </div>
     <SearchOverlay session={session} open={searchOpen} onClose={()=>setSearchOpen(false)} lang={lang} role={selectedOrg?.role||''}/>
     <ReleaseHistory open={releaseOpen} onClose={()=>setReleaseOpen(false)}/>
-    <AssistantDrawer session={session} lang={lang} open={assistantOpen} organizationId={selectedOrg?.id || ""} onClose={()=>setAssistantOpen(false)}/>
+    {canUseTeamChat&&<div className="oculivo-chat-floating">
+      <button type="button" className="oculivo-chat-fab" aria-label={chatOpen?(lang==='es'?'Cerrar chat del equipo':'Close Team Chat'):(lang==='es'?'Abrir chat del equipo':'Open Team Chat')} aria-expanded={chatOpen} aria-controls="oculivo-floating-chat-panel"
+        onPointerEnter={()=>{void import('./components/LiveModules')}} onFocus={()=>{void import('./components/LiveModules')}} onClick={toggleChat}>
+        <MessageSquareText size={20}/><span>{lang==='es'?'Chat del equipo':'Team Chat'}</span>
+      </button>
+      {chatInitialized&&<div className={chatOpen?'oculivo-chat-layer is-open':'oculivo-chat-layer'} aria-hidden={!chatOpen}>
+        {chatOpen&&<button type="button" className="oculivo-chat-backdrop" aria-label={lang==='es'?'Cerrar chat del equipo':'Close Team Chat'} onClick={()=>setChatOpen(false)}/>}
+        <section className="oculivo-chat-panel" id="oculivo-floating-chat-panel" role="dialog" aria-modal={chatOpen} aria-label={lang==='es'?'Chat del equipo':'Team Chat'} inert={!chatOpen}>
+          <header className="oculivo-chat-panel-head"><strong>{lang==='es'?'Chat del equipo':'Team Chat'}</strong><div>
+            <button type="button" onClick={()=>{setChatOpen(false);navigate('/team-chat')}}>{lang==='es'?'Página completa':'Full Page'}</button>
+            <button type="button" aria-label={lang==='es'?'Cerrar chat':'Close Chat'} onClick={()=>setChatOpen(false)}><X size={19}/></button>
+          </div></header>
+          <div className="oculivo-chat-panel-content"><TeamChat session={session} lang={lang} embedded/></div>
+        </section>
+      </div>}
+    </div>}
+    {canUseAssistant&&<button type="button" className="oculivo-ai-fab" aria-label={assistantOpen?(lang==='es'?'Cerrar asistente de IA':'Close AI Assistant'):(lang==='es'?'Abrir asistente de IA':'Open AI Assistant')} aria-expanded={assistantOpen} onClick={toggleAi}>
+      <Sparkles size={20}/><span>AI</span>
+    </button>}
+    {canUseAssistant&&<AssistantDrawer session={session} lang={lang} open={assistantOpen} organizationId={selectedOrg?.id || ""} onClose={()=>setAssistantOpen(false)}/>}
+
     {open&&<div className="overlay" onClick={()=>setOpen(false)}/>}
   </div>
 }
