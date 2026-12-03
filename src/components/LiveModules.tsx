@@ -361,6 +361,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     const request=++requestId.current
     if (!org) {setLoading(false);return}
     setLoading(true); setError('')
+    try{
     const canReadCommunications=['owner','admin','manager','provider','staff'].includes(org.role)
     const today=new Date();const dayStart=new Date(today.getFullYear(),today.getMonth(),today.getDate()).toISOString();const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).toISOString();const monthStart=new Date(today.getFullYear(),today.getMonth(),1).toISOString();const nextMonth=new Date(today.getFullYear(),today.getMonth()+1,1).toISOString();const sixMonthStart=new Date(today.getFullYear(),today.getMonth()-5,1).toISOString()
     const canSeeBilling=['owner','admin','manager','billing'].includes(org.role)
@@ -392,6 +393,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     setPatientNames(Object.fromEntries((patients.data||[]).map((x:any)=>[String(x.id),[x.first_name,x.last_name].filter(Boolean).join(' ')||'Patient'])))
     setLoadedOrg(org.organizationId)
     setLoading(false)
+    }catch(err){if(request===requestId.current){setError(err instanceof Error?err.message:'Dashboard data unavailable');setLoadedOrg(org.organizationId);setLoading(false)}}
   }
 
   useEffect(()=>{requestId.current++;setLoadedOrg('');setStats({appointments:0,patients:0,conversations:0,timeEntries:0,visitsMonth:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0});setAppointments([]);setPatientNames({});setOrders([]);setInvoices([]);setVolume([]);setPayments([]);void load();return()=>{requestId.current++}},[org?.organizationId])
