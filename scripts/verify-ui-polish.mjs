@@ -106,3 +106,6 @@ check(app.includes('oculivo-team-chat-panel-visible')&&live.includes('[Oculivo c
   'Team Chat collects real panel, channel-list and conversation loading metrics without logging message content')
 check(app.includes("setChatOpen(false);setAssistantOpen(true)")&&floating.includes('.oculivo-chat-fab.is-ai-open'),
   'Users can switch between AI and Team Chat without floating control overlaps')
+
+check(live.includes("setMessageLimit(v=>v+200)")&&live.includes("Load older messages")&&floating.includes(".oculivo-chat-load-older"),
+  'Team Chat progressively loads older message history instead of truncating conversation access')
