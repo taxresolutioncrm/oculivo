@@ -61,3 +61,14 @@
 @media(max-width:740px){.oc-showcase-dashboard{padding:16px 12px 28px!important}.oc-home-header{align-items:flex-start;flex-direction:column}.oc-home-kpi{padding:12px}.oc-home-kpi>strong{font-size:clamp(18px,5vw,28px)}.oc-home-kpi>span{font-size:10px}.oc-home-two,.oc-home-three{grid-template-columns:minmax(0,1fr)}.oc-home-three .oc-home-card:last-child{grid-column:auto}.oc-home-comm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.oc-home-appt{grid-template-columns:68px minmax(70px,1fr) auto}.oc-home-appt>span{display:none}}
 @media(max-width:410px){.oc-home-kpis{gap:8px}.oc-home-kpi>strong{font-size:20px}.oc-home-kpi>span svg{width:16px;height:16px}.oc-home-comm-grid{gap:6px;padding:4px 9px 11px}.oc-home-comm-grid>a{padding:8px}}
 @media(prefers-reduced-motion:reduce){.oc-home-kpi{transition:none!important}}
+
+/* The marketing mobile preview shows a five-item bottom navigation. */
+.oc-mobile-tabs{display:none}
+.app-shell:has(.oc-showcase-dashboard) .context-strip{display:none}
+@media(max-width:740px){
+ .oc-mobile-tabs{position:fixed;bottom:0;left:0;right:0;z-index:24;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:#fff;border-top:1px solid #dedbeb;box-shadow:0 -6px 24px rgba(22,20,54,.09)}
+ .oc-mobile-tabs a,.oc-mobile-tabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:5px 2px;min-height:45px;border:0;background:transparent;text-decoration:none;color:#7e7896;font-weight:700;font-size:9px;cursor:pointer}
+ .oc-mobile-tabs a.active{color:#7543e1}
+ .oc-mobile-tabs a:focus-visible,.oc-mobile-tabs button:focus-visible{outline:2px solid #7948df;outline-offset:1px}
+ .app-shell .app-main{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+}
