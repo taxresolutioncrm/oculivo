@@ -92,7 +92,7 @@ check(read('src/App.tsx').includes("billing:'Billing & Reports'"),
 
 const floating=read('src/chat-floating.css')
 const workflow=read('.github/workflows/oculivo-crm-build-gate.yml')
-check(app.includes('className="oculivo-chat-fab"')&&app.includes('className="oculivo-ai-fab"'),'Team Chat and AI are accessible through floating launchers')
+check(app.includes("'oculivo-chat-fab is-ai-open':'oculivo-chat-fab'")&&app.includes('className="oculivo-ai-fab"'),'Team Chat and AI are accessible through floating launchers')
 check(app.includes('onPointerEnter')&&app.includes('onFocus')&&app.includes("import('./components/LiveModules')"),'Chat module is available without first-click network initialization')
 check(app.includes('setChatOpen(v=>!v);setAssistantOpen(false)')&&app.includes('setAssistantOpen(v=>!v);setChatOpen(false)'),'AI and chat close one another')
 check(app.includes('aria-controls="oculivo-floating-chat-panel"')&&app.includes("navigate('/team-chat')")&&app.includes("event.key==='Escape'"),'Floating Chat supports toggle, full page and Escape')
