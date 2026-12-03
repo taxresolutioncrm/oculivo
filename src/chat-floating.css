@@ -24,6 +24,7 @@
 .oc-chat-embedded .chat-compose{flex:0 0 auto}
 .oc-chat-embedded .oc-chat-channel-header{flex:0 0 auto}
 .oculivo-chat-loading{padding:17px;color:#77738e;font-size:13px}
+.oculivo-chat-load-older{display:block;align-self:center;margin:4px auto 12px;padding:8px 14px;border-radius:10px;background:#eee9fb;color:#613dc0;border:1px solid #d9cdf6;cursor:pointer;font-size:12px;font-weight:750}
 .oculivo-ai-fab span{font-size:12px;font-weight:850}
 @media(max-width:760px){
  .oculivo-chat-fab,.oculivo-ai-fab{right:14px;min-height:48px;padding:11px 14px}
