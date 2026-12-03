@@ -223,7 +223,7 @@ function Shell({session}:{session:Session}){
   const [lang,setLang]=useState<Lang>(()=>(localStorage.getItem('oculivo-lang')==='es'?'es':'en'))
   const location=useLocation()
   const navigate=useNavigate()
-  useEffect(()=>setOpen(false),[location.pathname])
+  useEffect(()=>{setOpen(false);if(location.pathname==='/team-chat'){setChatOpen(false);setChatInitialized(false)}},[location.pathname])
   useEffect(()=>{
     let active=true
     setOrgReady(false);setOrgError('')
@@ -269,7 +269,7 @@ function Shell({session}:{session:Session}){
   const currentNav=nav.find(item=>item.path===location.pathname)||nav[0]
   const currentLabel=t[currentNav.key]||t.overview
   const canCreatePatient=['owner','admin','manager','provider','staff'].includes(selectedOrg?.role||'')
-  const canUseTeamChat=orgReady&&!orgError&&Boolean(selectedOrg?.id)&&['owner','admin','manager','provider','staff','billing','read_only'].includes(selectedOrg?.role||'')
+  const canUseTeamChat=location.pathname!=='/team-chat'&&orgReady&&!orgError&&Boolean(selectedOrg?.id)&&['owner','admin','manager','provider','staff','billing','read_only'].includes(selectedOrg?.role||'')
   const canUseAssistant=orgReady&&!orgError&&Boolean(selectedOrg?.id)&&selectedOrg?.role!=='read_only'
   function toggleChat(){setChatInitialized(true);setChatOpen(v=>!v);setAssistantOpen(false)}
   function toggleAi(){setAssistantOpen(v=>!v);setChatOpen(false)}
