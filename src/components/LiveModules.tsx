@@ -193,6 +193,7 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
   const [newChannel,setNewChannel] = useState('')
   const [channelsLoading,setChannelsLoading] = useState(false)
   const [messagesLoading,setMessagesLoading] = useState(false)
+  const [messageLimit,setMessageLimit] = useState(200)
   const channelsRequest = useRef(0)
   const messagesRequest = useRef(0)
 
@@ -217,7 +218,7 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
     const started=performance.now()
     if (!org || !id) { setMessages([]);setMessagesLoading(false);return }
     setMessagesLoading(true)
-    const result = await supabase.from('team_messages').select('*').eq('organization_id',org.organizationId).eq('channel_id',id).order('created_at',{ascending:false}).limit(100)
+    const result = await supabase.from('team_messages').select('*').eq('organization_id',org.organizationId).eq('channel_id',id).order('created_at',{ascending:false}).limit(messageLimit)
     if (request!==messagesRequest.current) return
     setMessagesLoading(false)
     console.info('[Oculivo chat] active conversation loaded in '+Math.round(performance.now()-started)+'ms')
@@ -226,7 +227,8 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
   }
 
   useEffect(()=>{channelsRequest.current++;messagesRequest.current++;setChannels([]);setChannelId('');setMessages([]);void loadChannels();return()=>{channelsRequest.current++;messagesRequest.current++}},[org?.organizationId])
-  useEffect(()=>{messagesRequest.current++;setMessages([]);void loadMessages(channelId)},[channelId,org?.organizationId])
+  useEffect(()=>{messagesRequest.current++;setMessages([]);setMessageLimit(200)},[channelId,org?.organizationId])
+  useEffect(()=>{void loadMessages(channelId)},[channelId,org?.organizationId,messageLimit])
 
   // Live updates are scoped to the active practice and channel.
   // PostgreSQL RLS remains the authoritative authorization boundary.
@@ -318,7 +320,7 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
         {!channelId ? <Empty message={lang==='es'?'Aún no hay canal del equipo':'No team channel yet'} lang={lang}/> :
         <>
           <header className="oc-chat-channel-header"><div><span>{lang==='es'?'CANAL DEL CONSULTORIO':'PRACTICE CHANNEL'}</span><h2># {text(channels.find(c=>String(c.id)===channelId)?.name)||(lang==='es'?'general':'general')}</h2></div><small>{lang==='es'?'Mensajes internos del equipo':'Private team collaboration'}</small></header>
-          <div className="chat-messages">{messagesLoading&&!messages.length?<div className="oculivo-chat-loading" role="status">{lang==='es'?'Cargando mensajes…':'Loading messages…'}</div>:messages.length ? messages.map((m,i)=><div className={String(m.sender_id)===session.user.id?'chat-message mine':'chat-message'} key={text(m.id)||String(i)}><div><strong>{String(m.sender_id)===session.user.id?(lang==='es'?'Tú':'You'):(lang==='es'?'Miembro del equipo':'Team member')}</strong><span>{text(m.created_at).replace('T',' ').slice(0,16)}</span></div><p>{text(m.body)}</p></div>) : <Empty message={lang==='es'?'Aún no hay mensajes':'No messages yet'} lang={lang}/>}</div>
+          <div className="chat-messages">{messages.length>=messageLimit&&!messagesLoading&&<button type="button" className="oculivo-chat-load-older" onClick={()=>setMessageLimit(v=>v+200)}>{lang==='es'?'Cargar mensajes anteriores':'Load older messages'}</button>}{messagesLoading&&!messages.length?<div className="oculivo-chat-loading" role="status">{lang==='es'?'Cargando mensajes…':'Loading messages…'}</div>:messages.length ? messages.map((m,i)=><div className={String(m.sender_id)===session.user.id?'chat-message mine':'chat-message'} key={text(m.id)||String(i)}><div><strong>{String(m.sender_id)===session.user.id?(lang==='es'?'Tú':'You'):(lang==='es'?'Miembro del equipo':'Team member')}</strong><span>{text(m.created_at).replace('T',' ').slice(0,16)}</span></div><p>{text(m.body)}</p></div>) : <Empty message={lang==='es'?'Aún no hay mensajes':'No messages yet'} lang={lang}/>}</div>
           {org?.role==='read_only'?<div className="inbox-readonly-note">{lang==='es'?'Tu rol tiene acceso de solo lectura.':'Your role has read-only access.'}</div>:<form className="chat-compose" onSubmit={sendMessage}><input value={body} onChange={e=>setBody(e.target.value)} placeholder={lang==='es'?'Mensaje al equipo…':'Message the team…'} /><button type="submit" disabled={busy || !body.trim()}><Send size={16}/>{lang==='es'?'Enviar':'Send'}</button></form>}
         </>}
       </section>
