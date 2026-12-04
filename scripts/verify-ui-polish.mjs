@@ -19,7 +19,7 @@ const requiredRoutes=[
  '/esign','/reports','/manual','/support'
 ]
 const modules=[
- ['Overview','oc-workspace-section',live],
+ ['Overview','oc-showcase-dashboard',live],
  ['Scheduling','oc-schedule',ops],
  ['Patients','patient-card',ops],
  ['Clinical','clinical-mini',ops],
@@ -89,3 +89,34 @@ check(billingOverview.includes("claimsMTD=sum(claims.filter")&&billingOverview.i
   'Submitted claims MTD displays actual claim dollar amounts rather than claim counts')
 check(read('src/App.tsx').includes("billing:'Billing & Reports'"),
   'Billing navigation identifies the new Billing & Reports dashboard')
+
+const floating=read('src/chat-floating.css')
+const workflow=read('.github/workflows/oculivo-crm-build-gate.yml')
+check(app.includes("'oculivo-chat-fab is-ai-open':'oculivo-chat-fab'")&&app.includes('className="oculivo-ai-fab"'),'Team Chat and AI are accessible through floating launchers')
+check(app.includes('onPointerEnter')&&app.includes('onFocus')&&app.includes("import('./components/LiveModules')"),'Chat module is available without first-click network initialization')
+check(app.includes('setChatOpen(v=>!v);setAssistantOpen(false)')&&app.includes('setAssistantOpen(v=>!v);setChatOpen(false)'),'AI and chat close one another')
+check(app.includes('aria-controls="oculivo-floating-chat-panel"')&&app.includes("navigate('/team-chat')")&&app.includes("event.key==='Escape'"),'Floating Chat supports toggle, full page and Escape')
+check(app.includes("location.pathname!=='/team-chat'")&&app.includes('setChatInitialized(false)'),'Full page chat prevents duplicate embedded subscriptions')
+check(live.includes('export function TeamChat')&&live.includes('embedded?:boolean')&&live.includes('channelsRequest.current')&&live.includes('messagesRequest.current'),'Chat embeds existing secure workflows and ignores stale responses')
+check(live.includes(".eq('organization_id',org.organizationId).eq('channel_id',id)")&&live.includes("supabase.removeChannel(subscription)"),'Team Chat history and Realtime remain office-scoped and clean up subscriptions')
+check(floating.includes('.oculivo-chat-panel')&&floating.includes('.oculivo-ai-fab')&&floating.includes('height:100dvh')&&floating.includes('env(safe-area-inset-bottom'),'Floating controls are responsive and mobile chat is full-screen')
+check(workflow.includes('workflow_dispatch:')&&!workflow.includes('  pull_request:')&&!workflow.includes('  push:'),'GitHub Actions verification is manual-only')
+
+check(app.includes('oculivo-team-chat-panel-visible')&&live.includes('[Oculivo chat] channel list loaded in')&&live.includes('[Oculivo chat] active conversation loaded in'),
+  'Team Chat collects real panel, channel-list and conversation loading metrics without logging message content')
+check(app.includes("setChatOpen(false);setAssistantOpen(true)")&&floating.includes('.oculivo-chat-fab.is-ai-open'),
+  'Users can switch between AI and Team Chat without floating control overlaps')
+
+check(live.includes("setMessageLimit(v=>v+200)")&&live.includes("Load older messages")&&floating.includes(".oculivo-chat-load-older"),
+  'Team Chat progressively loads older message history instead of truncating conversation access')
+
+const dashboardCss=read('src/oculivo-dashboard-parity.css')
+check(main.includes("import './oculivo-dashboard-parity.css'"),'Screenshot-matched practice dashboard stylesheet is loaded')
+check(['oc-home-kpis','oc-home-two','oc-home-three','oc-home-volume','oc-home-appointments','oc-home-communications'].every(x=>live.includes(x)),
+  'Practice dashboard matches the website preview major grid, chart, appointment and communications sections')
+check(['.oc-home-kpis','.oc-home-two','.oc-home-three','.oc-home-card','.oc-home-comm-grid','@media(max-width:740px)'].every(x=>dashboardCss.includes(x)),
+  'Screenshot dashboard has authored responsive desktop, tablet, and mobile layouts')
+check(live.includes("setStats({appointments:a.count")&&live.includes("billingCollected:(paymentRows.data")&&live.includes("orderMonth.count")&&live.includes("visitMonth.count"),
+  'Practice dashboard KPI values come from real organization-scoped appointment, optical, billing data rather than marketing mock figures')
+check(live.includes("canSeeBilling")&&live.includes("canUseCommunications")&&live.includes("['owner','admin','manager','billing'].includes(org?.role"),
+  'Practice dashboard hides financial and communications metrics from roles without corresponding permissions')
