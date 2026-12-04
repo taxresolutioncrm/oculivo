@@ -44,3 +44,55 @@
 }
 @media(max-width:390px){.oculivo-chat-fab span{display:none}.oculivo-chat-fab,.oculivo-ai-fab{width:50px;padding:0;border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.oculivo-chat-fab,.oculivo-ai-fab{transition:none}}
+
+/* Oculivo 2026-12-04: compact floating controls and lift AI above the launcher row.
+   This stylesheet loads after index.css, including its legacy !important drawer rules. */
+.oculivo-chat-fab,.oculivo-ai-fab{
+  right:16px;
+  min-height:43px;
+  padding:9px 13px;
+  gap:7px;
+  border-radius:13px;
+  font-size:12px;
+  box-shadow:0 8px 22px rgba(31,17,79,.23);
+}
+.oculivo-chat-fab{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.oculivo-ai-fab{bottom:calc(63px + env(safe-area-inset-bottom,0px))}
+.oculivo-ai-fab span{font-size:11px}
+.oculivo-chat-fab.is-ai-open{right:min(410px,calc(100vw - 166px))}
+
+/* Preserve the assistant's content, just reduce its frame.
+   IMPORTANT: top:auto overrides the previous top:78px/bottom:16px full-height drawer.
+   Explicit !important width is necessary to beat index.css's later legacy rules. */
+.ai-drawer{
+  top:auto;
+  right:16px;
+  bottom:calc(77px + env(safe-area-inset-bottom,0px));
+  width:min(380px,calc(100vw - 32px))!important;
+  max-width:calc(100vw - 32px)!important;
+  height:min(555px,calc(100dvh - 145px));
+  max-height:calc(100dvh - 145px);
+  z-index:111;
+}
+@media(max-width:760px){
+  .oculivo-chat-fab,.oculivo-ai-fab{
+    right:12px;min-height:42px;padding:8px 12px;border-radius:12px;font-size:11px;
+  }
+  .oculivo-chat-fab{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .oculivo-ai-fab{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+  .oculivo-chat-fab.is-ai-open{left:12px;right:auto}
+  .ai-drawer{
+    top:auto;
+    left:auto;
+    right:12px;
+    bottom:calc(75px + env(safe-area-inset-bottom,0px));
+    width:min(380px,calc(100vw - 24px))!important;
+    max-width:calc(100vw - 24px)!important;
+    height:min(510px,calc(100dvh - 135px));
+    max-height:calc(100dvh - 135px);
+    border-radius:15px;
+  }
+}
+@media(max-width:390px){
+  .oculivo-chat-fab,.oculivo-ai-fab{width:44px;min-width:44px;padding:0;border-radius:13px}
+}
