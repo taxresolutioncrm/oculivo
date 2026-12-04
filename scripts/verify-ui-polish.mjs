@@ -92,7 +92,7 @@ check(read('src/App.tsx').includes("billing:'Billing & Reports'"),
 
 const floating=read('src/chat-floating.css')
 const workflow=read('.github/workflows/oculivo-crm-build-gate.yml')
-check(app.includes("'oculivo-chat-fab is-ai-open':'oculivo-chat-fab'")&&app.includes('className="oculivo-ai-fab"'),'Team Chat and AI are accessible through floating launchers')
+check(app.includes('className="oculivo-chat-fab"')&&app.includes('className="oculivo-ai-fab"'),'Team Chat and AI are accessible through fixed floating launchers')
 check(app.includes('onPointerEnter')&&app.includes('onFocus')&&app.includes("import('./components/LiveModules')"),'Chat module is available without first-click network initialization')
 check(app.includes('setChatOpen(v=>!v);setAssistantOpen(false)')&&app.includes('setAssistantOpen(v=>!v);setChatOpen(false)'),'AI and chat close one another')
 check(app.includes('aria-controls="oculivo-floating-chat-panel"')&&app.includes("navigate('/team-chat')")&&app.includes("event.key==='Escape'"),'Floating Chat supports toggle, full page and Escape')
@@ -104,8 +104,8 @@ check(workflow.includes('workflow_dispatch:')&&!workflow.includes('  pull_reques
 
 check(app.includes('oculivo-team-chat-panel-visible')&&live.includes('[Oculivo chat] channel list loaded in')&&live.includes('[Oculivo chat] active conversation loaded in'),
   'Team Chat collects real panel, channel-list and conversation loading metrics without logging message content')
-check(app.includes("setChatOpen(false);setAssistantOpen(true)")&&floating.includes('.oculivo-chat-fab.is-ai-open'),
-  'Users can switch between AI and Team Chat without floating control overlaps')
+check(app.includes("setChatOpen(false);setAssistantOpen(true)")&&app.includes("function toggleAi(){setAssistantOpen(v=>!v);setChatOpen(false)}")&&!floating.includes('.oculivo-chat-fab.is-ai-open'),
+  'AI and Team Chat toggle independently without shifting the launcher positions')
 
 check(live.includes("setMessageLimit(v=>v+200)")&&live.includes("Load older messages")&&floating.includes(".oculivo-chat-load-older"),
   'Team Chat progressively loads older message history instead of truncating conversation access')
@@ -120,3 +120,12 @@ check(live.includes("setStats({appointments:a.count")&&live.includes("billingCol
   'Practice dashboard KPI values come from real organization-scoped appointment, optical, billing data rather than marketing mock figures')
 check(live.includes("canSeeBilling")&&live.includes("canUseCommunications")&&live.includes("['owner','admin','manager','billing'].includes(org?.role"),
   'Practice dashboard hides financial and communications metrics from roles without corresponding permissions')
+
+check(app.includes('{canUseAssistant&&<button type="button" className="oculivo-ai-fab"')&&
+  !app.includes('canUseAssistant&&!chatOpen&&!assistantOpen')&&
+  !app.includes("assistantOpen?'oculivo-chat-fab"),
+  'AI launcher remains mounted and clickable to close its own panel')
+check(floating.includes('bottom:calc(119px + env(safe-area-inset-bottom,0px))')&&
+  floating.includes('bottom:calc(115px + env(safe-area-inset-bottom,0px))')&&
+  floating.includes('top:auto;'),
+  'Compact AI panel stays above the unchanged floating button stack on desktop and mobile')
