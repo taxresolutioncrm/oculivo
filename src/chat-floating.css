@@ -3,7 +3,6 @@
 .oculivo-chat-fab,.oculivo-ai-fab{position:fixed;right:20px;z-index:112;min-height:49px;border:0;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 17px;border-radius:17px;color:#fff;box-shadow:0 10px 28px rgba(31,17,79,.24);cursor:pointer;font-size:13px;font-weight:750;transition:transform .14s,box-shadow .14s}
 .oculivo-chat-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(135deg,#5530ce,#8361e8)}
 .oculivo-ai-fab{bottom:calc(83px + env(safe-area-inset-bottom,0px));background:linear-gradient(135deg,#20b7b5,#5740bd)}
-.oculivo-chat-fab.is-ai-open{right:min(440px,calc(100vw - 185px))}
 .oculivo-chat-fab:hover,.oculivo-ai-fab:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(31,17,79,.30)}
 .oculivo-chat-fab:focus-visible,.oculivo-ai-fab:focus-visible,.oculivo-chat-panel button:focus-visible{outline:3px solid #ffc968;outline-offset:3px}
 .oculivo-chat-layer:not(.is-open){display:none}
@@ -30,7 +29,6 @@
  .oculivo-chat-fab,.oculivo-ai-fab{right:14px;min-height:48px;padding:11px 14px}
  .oculivo-chat-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
  .oculivo-ai-fab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
- .oculivo-chat-fab.is-ai-open{right:auto;left:14px}
  .oculivo-chat-panel{inset:0;width:100vw;height:100dvh;border:0;border-radius:0;max-height:none}
  .oculivo-chat-panel-head{height:60px;flex-basis:60px}
  .oculivo-chat-panel-content{padding:8px}
@@ -59,7 +57,6 @@
 .oculivo-chat-fab{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .oculivo-ai-fab{bottom:calc(63px + env(safe-area-inset-bottom,0px))}
 .oculivo-ai-fab span{font-size:11px}
-.oculivo-chat-fab.is-ai-open{right:min(410px,calc(100vw - 166px))}
 
 /* Preserve the assistant's content, just reduce its frame.
    IMPORTANT: top:auto overrides the previous top:78px/bottom:16px full-height drawer.
@@ -67,11 +64,11 @@
 .ai-drawer{
   top:auto;
   right:16px;
-  bottom:calc(77px + env(safe-area-inset-bottom,0px));
+  bottom:calc(119px + env(safe-area-inset-bottom,0px));
   width:min(380px,calc(100vw - 32px))!important;
   max-width:calc(100vw - 32px)!important;
-  height:min(555px,calc(100dvh - 145px));
-  max-height:calc(100dvh - 145px);
+  height:min(490px,calc(100dvh - 165px));
+  max-height:calc(100dvh - 165px);
   z-index:111;
 }
 @media(max-width:760px){
@@ -80,16 +77,15 @@
   }
   .oculivo-chat-fab{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   .oculivo-ai-fab{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
-  .oculivo-chat-fab.is-ai-open{left:12px;right:auto}
   .ai-drawer{
     top:auto;
     left:auto;
     right:12px;
-    bottom:calc(75px + env(safe-area-inset-bottom,0px));
+    bottom:calc(115px + env(safe-area-inset-bottom,0px));
     width:min(380px,calc(100vw - 24px))!important;
     max-width:calc(100vw - 24px)!important;
-    height:min(510px,calc(100dvh - 135px));
-    max-height:calc(100dvh - 135px);
+    height:min(440px,calc(100dvh - 150px));
+    max-height:calc(100dvh - 150px);
     border-radius:15px;
   }
 }
