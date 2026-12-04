@@ -306,7 +306,7 @@ function Shell({session}:{session:Session}){
     <SearchOverlay session={session} open={searchOpen} onClose={()=>setSearchOpen(false)} lang={lang} role={selectedOrg?.role||''}/>
     <ReleaseHistory open={releaseOpen} onClose={()=>setReleaseOpen(false)}/>
     {canUseTeamChat&&<div className="oculivo-chat-floating">
-      <button type="button" className={assistantOpen?'oculivo-chat-fab is-ai-open':'oculivo-chat-fab'} aria-label={chatOpen?(lang==='es'?'Cerrar chat del equipo':'Close Team Chat'):(lang==='es'?'Abrir chat del equipo':'Open Team Chat')} aria-expanded={chatOpen} aria-controls="oculivo-floating-chat-panel"
+      <button type="button" className="oculivo-chat-fab" aria-label={chatOpen?(lang==='es'?'Cerrar chat del equipo':'Close Team Chat'):(lang==='es'?'Abrir chat del equipo':'Open Team Chat')} aria-expanded={chatOpen} aria-controls="oculivo-floating-chat-panel"
         onPointerEnter={()=>{void import('./components/LiveModules')}} onFocus={()=>{void import('./components/LiveModules')}} onClick={toggleChat}>
         <MessageSquareText size={20}/><span>{lang==='es'?'Chat del equipo':'Team Chat'}</span>
       </button>
@@ -322,7 +322,7 @@ function Shell({session}:{session:Session}){
         </section>
       </div>}
     </div>}
-    {canUseAssistant&&!chatOpen&&!assistantOpen&&<button type="button" className="oculivo-ai-fab" aria-label={assistantOpen?(lang==='es'?'Cerrar asistente de IA':'Close AI Assistant'):(lang==='es'?'Abrir asistente de IA':'Open AI Assistant')} aria-expanded={assistantOpen} onClick={toggleAi}>
+    {canUseAssistant&&<button type="button" className="oculivo-ai-fab" aria-label={assistantOpen?(lang==='es'?'Cerrar asistente de IA':'Close AI Assistant'):(lang==='es'?'Abrir asistente de IA':'Open AI Assistant')} aria-expanded={assistantOpen} onClick={toggleAi}>
       <Sparkles size={20}/><span>AI</span>
     </button>}
     {canUseAssistant&&<AssistantDrawer session={session} lang={lang} open={assistantOpen} organizationId={selectedOrg?.id || ""} onClose={()=>setAssistantOpen(false)}/>}
