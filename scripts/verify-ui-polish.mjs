@@ -118,6 +118,10 @@ check(['.oc-home-kpis','.oc-home-two','.oc-home-three','.oc-home-card','.oc-home
   'Screenshot dashboard has authored responsive desktop, tablet, and mobile layouts')
 check(live.includes("setStats({appointments:a.count")&&live.includes("billingCollected:(paymentRows.data")&&live.includes("orderMonth.count")&&live.includes("visitMonth.count"),
   'Practice dashboard KPI values come from real organization-scoped appointment, optical, billing data rather than marketing mock figures')
+check(live.includes("const uniquePatientsMonthToDate=async()=>")&&live.includes("new Set<string>()")&&live.includes(".select('patient_id')")&&live.includes(".range(start,start+pageSize-1)")&&live.includes("uniquePatientsMonthToDate(),"),
+  'Patient Volume MTD counts distinct patient IDs from office-scoped appointments across all result pages')
+check(live.includes("Unique Patients (MTD)")&&live.includes("Distinct patients with appointments MTD")&&live.includes("Appointment Volume"),
+  'Dashboard differentiates unique monthly patients from today appointments and six-month appointment trend')
 check(live.includes("canSeeBilling")&&live.includes("canUseCommunications")&&live.includes("['owner','admin','manager','billing'].includes(org?.role"),
   'Practice dashboard hides financial and communications metrics from roles without corresponding permissions')
 
