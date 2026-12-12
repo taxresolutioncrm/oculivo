@@ -122,6 +122,8 @@ check(live.includes("const uniquePatientsMonthToDate=async()=>")&&live.includes(
   'Patient Volume MTD counts distinct patient IDs from office-scoped appointments across all result pages')
 check(live.includes("Unique Patients (MTD)")&&live.includes("Distinct patients with appointments MTD")&&live.includes("Appointment Volume"),
   'Dashboard differentiates unique monthly patients from today appointments and six-month appointment trend')
+check(live.includes('const nextMonth=new Date(today.getFullYear(),today.getMonth()+1,1).toISOString()')&&live.includes(".lt('created_at',nextMonth)"),
+  'Optical Orders MTD date filter retains its nextMonth upper bound declaration')
 check(live.includes("canSeeBilling")&&live.includes("canUseCommunications")&&live.includes("['owner','admin','manager','billing'].includes(org?.role"),
   'Practice dashboard hides financial and communications metrics from roles without corresponding permissions')
 
