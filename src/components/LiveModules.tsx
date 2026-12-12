@@ -364,7 +364,7 @@ export function LiveModulePage({path,title,description,session,lang}:{path:strin
 
 export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
   const {org,error:orgError,loading:orgLoading} = useOrg(session)
-  const [stats,setStats] = useState({appointments:0,patients:0,conversations:0,timeEntries:0,visitsMonth:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0})
+  const [stats,setStats] = useState({appointments:0,patients:0,conversations:0,timeEntries:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0})
   const [orders,setOrders]=useState<Row[]>([])
   const [invoices,setInvoices]=useState<Row[]>([])
   const [volume,setVolume]=useState<Row[]>([])
@@ -384,20 +384,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     const canReadCommunications=['owner','admin','manager','provider','staff'].includes(org.role)
     const today=new Date();const dayStart=new Date(today.getFullYear(),today.getMonth(),today.getDate()).toISOString();const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).toISOString();const monthStart=new Date(today.getFullYear(),today.getMonth(),1).toISOString();const nextMonth=new Date(today.getFullYear(),today.getMonth()+1,1).toISOString();const sixMonthStart=new Date(today.getFullYear(),today.getMonth()-5,1).toISOString()
     const canSeeBilling=['owner','admin','manager','billing'].includes(org.role)
-    // Count unique patient IDs, not the number of appointments. Pages are scoped by RLS and organization.
-    const uniquePatientsMonthToDate=async()=>{
-      const patients=new Set<string>()
-      const pageSize=500
-      for(let start=0;start<100000;start+=pageSize){
-        const result=await supabase.from('appointments').select('patient_id').eq('organization_id',org.organizationId).gte('starts_at',monthStart).lt('starts_at',tomorrow).order('starts_at',{ascending:true}).order('id',{ascending:true}).range(start,start+pageSize-1)
-        if(result.error)return {count:0,error:result.error}
-        const rows=result.data||[]
-        for(const row of rows)if(row.patient_id)patients.add(String(row.patient_id))
-        if(rows.length<pageSize)return {count:patients.size,error:null}
-      }
-      return {count:0,error:{message:'Patient volume exceeds the supported reporting range; no partial count is shown.'}}
-    }
-    const [a,p,c,t,arows,visitMonth,orderMonth,orderRows,invoiceRows,paymentRows,volumeRows,teamCount,invoiceCount] = await Promise.all([
+    const [a,p,c,t,arows,orderMonth,orderRows,invoiceRows,paymentRows,volumeRows,teamCount,invoiceCount] = await Promise.all([
       supabase.from('appointments').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId).gte('starts_at',dayStart).lt('starts_at',tomorrow),
       supabase.from('patients').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId),
       canReadCommunications
@@ -405,7 +392,6 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
         : Promise.resolve({count:0,error:null}),
       supabase.from('time_entries').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId),
       supabase.from('appointments').select('id,patient_id,starts_at,ends_at,status,appointment_type,room').eq('organization_id',org.organizationId).gte('starts_at',dayStart).lt('starts_at',tomorrow).order('starts_at',{ascending:true}).limit(8),
-      uniquePatientsMonthToDate(),
       supabase.from('optical_orders').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId).gte('created_at',monthStart).lt('created_at',nextMonth),
       supabase.from('optical_orders').select('id,status,created_at').eq('organization_id',org.organizationId).order('created_at',{ascending:false}).limit(150),
       canSeeBilling?supabase.from('invoices').select('id,patient_amount,amount_paid,subtotal').eq('organization_id',org.organizationId).order('created_at',{ascending:false}).limit(150):Promise.resolve({data:[],error:null}),
@@ -417,9 +403,9 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     const ids = [...new Set((arows.data||[]).map((row:any)=>String(row.patient_id||'')).filter(Boolean))]
     const patients = ids.length ? await supabase.from('patients').select('id,first_name,last_name').eq('organization_id',org.organizationId).in('id',ids) : {data:[],error:null}
     if(request!==requestId.current)return
-    const firstError = a.error || p.error || c.error || t.error || arows.error || patients.error || visitMonth.error || orderMonth.error || orderRows.error || invoiceRows.error || paymentRows.error || volumeRows.error || teamCount.error || invoiceCount.error
+    const firstError = a.error || p.error || c.error || t.error || arows.error || patients.error || orderMonth.error || orderRows.error || invoiceRows.error || paymentRows.error || volumeRows.error || teamCount.error || invoiceCount.error
     if (firstError) setError(firstError.message)
-    setStats({appointments:a.count||0,patients:p.count||0,conversations:c.count||0,timeEntries:t.count||0,visitsMonth:visitMonth.count||0,ordersMonth:orderMonth.count||0,ordersTotal:(orderRows.data||[]).length,billingCollected:(paymentRows.data||[]).reduce((sum:any,r:any)=>sum+Number(r.amount||0),0),invoiceCount:invoiceCount.count||0,teamMessages:teamCount.count||0})
+    setStats({appointments:a.count||0,patients:p.count||0,conversations:c.count||0,timeEntries:t.count||0,ordersMonth:orderMonth.count||0,ordersTotal:(orderRows.data||[]).length,billingCollected:(paymentRows.data||[]).reduce((sum:any,r:any)=>sum+Number(r.amount||0),0),invoiceCount:invoiceCount.count||0,teamMessages:teamCount.count||0})
     setOrders((orderRows.data||[]) as Row[]);setInvoices((invoiceRows.data||[]) as Row[]);setPayments((paymentRows.data||[]) as Row[]);setVolume((volumeRows.data||[]) as Row[])
     setAppointments((arows.data||[]) as Row[])
     setPatientNames(Object.fromEntries((patients.data||[]).map((x:any)=>[String(x.id),[x.first_name,x.last_name].filter(Boolean).join(' ')||'Patient'])))
@@ -475,7 +461,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     {error&&<ErrorBox message={error} lang={lang}/>}
     <div className="oc-home-kpis">
       <Link to="/schedule" className="oc-home-kpi"><span><CalendarDays size={19}/>{lang==='es'?'Citas de hoy':'Appointments Today'}</span><strong>{orgLoading||loading?'…':stats.appointments.toLocaleString()}</strong><small>{lang==='es'?'Programadas para hoy':'Scheduled for today'}</small></Link>
-      <Link to="/schedule" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Pacientes únicos (mes)':'Unique Patients (MTD)'}</span><strong>{orgLoading||loading?'…':stats.visitsMonth.toLocaleString()}</strong><small>{lang==='es'?'Pacientes distintos con citas en el mes':'Distinct patients with appointments MTD'}</small></Link>
+      <Link to="/patients" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Total de pacientes':'Total Patients'}</span><strong>{orgLoading||loading?'…':stats.patients.toLocaleString()}</strong><small>{lang==='es'?'Pacientes registrados en el consultorio':'Patient records in this practice'}</small></Link>
       <Link to="/optical" className="oc-home-kpi"><span><Glasses size={19}/>{lang==='es'?'Órdenes ópticas (mes)':'Optical Orders (MTD)'}</span><strong>{orgLoading||loading?'…':stats.ordersMonth.toLocaleString()}</strong><small>{lang==='es'?'Órdenes del mes':'Orders this month'}</small></Link>
       {canSeeBilling?<Link to="/billing" className="oc-home-kpi mint"><span><CircleDollarSign size={19}/>{lang==='es'?'Cobros del mes':'Billing Collected (MTD)'}</span><strong>{orgLoading||loading?'…':fmtMoney(collected)}</strong><small>{lang==='es'?'Pagos registrados':'Recorded payments this month'}</small></Link>:
       <Link to="/patients" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Pacientes':'Patients'}</span><strong>{orgLoading||loading?'…':stats.patients.toLocaleString()}</strong><small>{lang==='es'?'Pacientes del consultorio':'Practice patients'}</small></Link>}
