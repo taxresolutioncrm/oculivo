@@ -382,7 +382,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     setLoading(true); setError('')
     try{
     const canReadCommunications=['owner','admin','manager','provider','staff'].includes(org.role)
-    const today=new Date();const dayStart=new Date(today.getFullYear(),today.getMonth(),today.getDate()).toISOString();const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).toISOString();const monthStart=new Date(today.getFullYear(),today.getMonth(),1).toISOString();const sixMonthStart=new Date(today.getFullYear(),today.getMonth()-5,1).toISOString()
+    const today=new Date();const dayStart=new Date(today.getFullYear(),today.getMonth(),today.getDate()).toISOString();const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).toISOString();const monthStart=new Date(today.getFullYear(),today.getMonth(),1).toISOString();const nextMonth=new Date(today.getFullYear(),today.getMonth()+1,1).toISOString();const sixMonthStart=new Date(today.getFullYear(),today.getMonth()-5,1).toISOString()
     const canSeeBilling=['owner','admin','manager','billing'].includes(org.role)
     // Count unique patient IDs, not the number of appointments. Pages are scoped by RLS and organization.
     const uniquePatientsMonthToDate=async()=>{
