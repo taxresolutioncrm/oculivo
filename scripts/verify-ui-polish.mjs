@@ -116,12 +116,14 @@ check(['oc-home-kpis','oc-home-two','oc-home-three','oc-home-volume','oc-home-ap
   'Practice dashboard matches the website preview major grid, chart, appointment and communications sections')
 check(['.oc-home-kpis','.oc-home-two','.oc-home-three','.oc-home-card','.oc-home-comm-grid','@media(max-width:740px)'].every(x=>dashboardCss.includes(x)),
   'Screenshot dashboard has authored responsive desktop, tablet, and mobile layouts')
-check(live.includes("setStats({appointments:a.count")&&live.includes("billingCollected:(paymentRows.data")&&live.includes("orderMonth.count")&&live.includes("visitMonth.count"),
-  'Practice dashboard KPI values come from real organization-scoped appointment, optical, billing data rather than marketing mock figures')
-check(live.includes("const uniquePatientsMonthToDate=async()=>")&&live.includes("new Set<string>()")&&live.includes(".select('patient_id')")&&live.includes(".range(start,start+pageSize-1)")&&live.includes("uniquePatientsMonthToDate(),"),
-  'Patient Volume MTD counts distinct patient IDs from office-scoped appointments across all result pages')
-check(live.includes("Unique Patients (MTD)")&&live.includes("Distinct patients with appointments MTD")&&live.includes("Appointment Volume"),
-  'Dashboard differentiates unique monthly patients from today appointments and six-month appointment trend')
+check(live.includes("setStats({appointments:a.count")&&live.includes("patients:p.count||0")&&live.includes("billingCollected:(paymentRows.data")&&live.includes("orderMonth.count"),
+  'Dashboard KPI values come from practice-scoped appointment, patient, optical, and billing records')
+check(live.includes("Total Patients")&&live.includes("stats.patients.toLocaleString()")&&live.includes('className="oc-home-kpi mint"')&&live.includes("Patient records in this practice"),
+  'Second dashboard KPI displays total practice patients, not another appointment metric')
+check(live.includes("Appointments Today")&&live.includes("stats.appointments.toLocaleString()")&&live.includes("Appointment Volume"),
+  'Dashboard separates todays appointments from all patient records and the appointment trend')
+check(!live.includes("uniquePatientsMonthToDate")&&!live.includes("visitsMonth:")&&!live.includes("visitMonth.count"),
+  'Obsolete duplicate appointment-based KPI query and state are removed')
 check(live.includes('const nextMonth=new Date(today.getFullYear(),today.getMonth()+1,1).toISOString()')&&live.includes(".lt('created_at',nextMonth)"),
   'Optical Orders MTD date filter retains its nextMonth upper bound declaration')
 check(live.includes("canSeeBilling")&&live.includes("canUseCommunications")&&live.includes("['owner','admin','manager','billing'].includes(org?.role"),
