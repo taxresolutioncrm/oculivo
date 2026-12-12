@@ -389,7 +389,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
       const patients=new Set<string>()
       const pageSize=500
       for(let start=0;start<100000;start+=pageSize){
-        const result=await supabase.from('appointments').select('patient_id').eq('organization_id',org.organizationId).gte('starts_at',monthStart).lt('starts_at',tomorrow).order('starts_at',{ascending:true}).range(start,start+pageSize-1)
+        const result=await supabase.from('appointments').select('patient_id').eq('organization_id',org.organizationId).gte('starts_at',monthStart).lt('starts_at',tomorrow).order('starts_at',{ascending:true}).order('id',{ascending:true}).range(start,start+pageSize-1)
         if(result.error)return {count:0,error:result.error}
         const rows=result.data||[]
         for(const row of rows)if(row.patient_id)patients.add(String(row.patient_id))
@@ -475,7 +475,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     {error&&<ErrorBox message={error} lang={lang}/>}
     <div className="oc-home-kpis">
       <Link to="/schedule" className="oc-home-kpi"><span><CalendarDays size={19}/>{lang==='es'?'Citas de hoy':'Appointments Today'}</span><strong>{orgLoading||loading?'…':stats.appointments.toLocaleString()}</strong><small>{lang==='es'?'Programadas para hoy':'Scheduled for today'}</small></Link>
-      <Link to="/schedule" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Pacientes únicos (mes)':'Unique Patients (MTD)'}</span><strong>{orgLoading||loading?'…':stats.visitsMonth.toLocaleString()}</strong><small>{lang==='es'?'Pacientes únicos con citas este mes':'Unique patients with visits this month'}</small></Link>
+      <Link to="/schedule" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Pacientes únicos (mes)':'Unique Patients (MTD)'}</span><strong>{orgLoading||loading?'…':stats.visitsMonth.toLocaleString()}</strong><small>{lang==='es'?'Pacientes distintos con citas en el mes':'Distinct patients with appointments MTD'}</small></Link>
       <Link to="/optical" className="oc-home-kpi"><span><Glasses size={19}/>{lang==='es'?'Órdenes ópticas (mes)':'Optical Orders (MTD)'}</span><strong>{orgLoading||loading?'…':stats.ordersMonth.toLocaleString()}</strong><small>{lang==='es'?'Órdenes del mes':'Orders this month'}</small></Link>
       {canSeeBilling?<Link to="/billing" className="oc-home-kpi mint"><span><CircleDollarSign size={19}/>{lang==='es'?'Cobros del mes':'Billing Collected (MTD)'}</span><strong>{orgLoading||loading?'…':fmtMoney(collected)}</strong><small>{lang==='es'?'Pagos registrados':'Recorded payments this month'}</small></Link>:
       <Link to="/patients" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Pacientes':'Patients'}</span><strong>{orgLoading||loading?'…':stats.patients.toLocaleString()}</strong><small>{lang==='es'?'Pacientes del consultorio':'Practice patients'}</small></Link>}
