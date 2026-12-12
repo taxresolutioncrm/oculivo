@@ -414,7 +414,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     }catch(err){if(request===requestId.current){setError(err instanceof Error?err.message:'Dashboard data unavailable');setLoadedOrg(org.organizationId);setLoading(false)}}
   }
 
-  useEffect(()=>{requestId.current++;setLoadedOrg('');setStats({appointments:0,patients:0,conversations:0,timeEntries:0,visitsMonth:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0});setAppointments([]);setPatientNames({});setOrders([]);setInvoices([]);setVolume([]);setPayments([]);void load();return()=>{requestId.current++}},[org?.organizationId])
+  useEffect(()=>{requestId.current++;setLoadedOrg('');setStats({appointments:0,patients:0,conversations:0,timeEntries:0,ordersMonth:0,ordersTotal:0,billingCollected:0,invoiceCount:0,teamMessages:0});setAppointments([]);setPatientNames({});setOrders([]);setInvoices([]);setVolume([]);setPayments([]);void load();return()=>{requestId.current++}},[org?.organizationId])
 
 
   const today=new Date()
