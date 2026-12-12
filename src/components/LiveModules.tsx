@@ -382,8 +382,21 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     setLoading(true); setError('')
     try{
     const canReadCommunications=['owner','admin','manager','provider','staff'].includes(org.role)
-    const today=new Date();const dayStart=new Date(today.getFullYear(),today.getMonth(),today.getDate()).toISOString();const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).toISOString();const monthStart=new Date(today.getFullYear(),today.getMonth(),1).toISOString();const nextMonth=new Date(today.getFullYear(),today.getMonth()+1,1).toISOString();const sixMonthStart=new Date(today.getFullYear(),today.getMonth()-5,1).toISOString()
+    const today=new Date();const dayStart=new Date(today.getFullYear(),today.getMonth(),today.getDate()).toISOString();const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).toISOString();const monthStart=new Date(today.getFullYear(),today.getMonth(),1).toISOString();const sixMonthStart=new Date(today.getFullYear(),today.getMonth()-5,1).toISOString()
     const canSeeBilling=['owner','admin','manager','billing'].includes(org.role)
+    // Count unique patient IDs, not the number of appointments. Pages are scoped by RLS and organization.
+    const uniquePatientsMonthToDate=async()=>{
+      const patients=new Set<string>()
+      const pageSize=500
+      for(let start=0;start<100000;start+=pageSize){
+        const result=await supabase.from('appointments').select('patient_id').eq('organization_id',org.organizationId).gte('starts_at',monthStart).lt('starts_at',tomorrow).order('starts_at',{ascending:true}).range(start,start+pageSize-1)
+        if(result.error)return {count:0,error:result.error}
+        const rows=result.data||[]
+        for(const row of rows)if(row.patient_id)patients.add(String(row.patient_id))
+        if(rows.length<pageSize)return {count:patients.size,error:null}
+      }
+      return {count:0,error:{message:'Patient volume exceeds the supported reporting range; no partial count is shown.'}}
+    }
     const [a,p,c,t,arows,visitMonth,orderMonth,orderRows,invoiceRows,paymentRows,volumeRows,teamCount,invoiceCount] = await Promise.all([
       supabase.from('appointments').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId).gte('starts_at',dayStart).lt('starts_at',tomorrow),
       supabase.from('patients').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId),
@@ -392,7 +405,7 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
         : Promise.resolve({count:0,error:null}),
       supabase.from('time_entries').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId),
       supabase.from('appointments').select('id,patient_id,starts_at,ends_at,status,appointment_type,room').eq('organization_id',org.organizationId).gte('starts_at',dayStart).lt('starts_at',tomorrow).order('starts_at',{ascending:true}).limit(8),
-      supabase.from('appointments').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId).gte('starts_at',monthStart).lt('starts_at',nextMonth),
+      uniquePatientsMonthToDate(),
       supabase.from('optical_orders').select('id',{count:'exact',head:true}).eq('organization_id',org.organizationId).gte('created_at',monthStart).lt('created_at',nextMonth),
       supabase.from('optical_orders').select('id,status,created_at').eq('organization_id',org.organizationId).order('created_at',{ascending:false}).limit(150),
       canSeeBilling?supabase.from('invoices').select('id,patient_amount,amount_paid,subtotal').eq('organization_id',org.organizationId).order('created_at',{ascending:false}).limit(150):Promise.resolve({data:[],error:null}),
@@ -462,14 +475,14 @@ export function LiveOverview({session,lang}:{session:Session;lang:'en'|'es'}) {
     {error&&<ErrorBox message={error} lang={lang}/>}
     <div className="oc-home-kpis">
       <Link to="/schedule" className="oc-home-kpi"><span><CalendarDays size={19}/>{lang==='es'?'Citas de hoy':'Appointments Today'}</span><strong>{orgLoading||loading?'…':stats.appointments.toLocaleString()}</strong><small>{lang==='es'?'Programadas para hoy':'Scheduled for today'}</small></Link>
-      <Link to="/schedule" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Visitas (mes)':'Patient Volume (MTD)'}</span><strong>{orgLoading||loading?'…':stats.visitsMonth.toLocaleString()}</strong><small>{lang==='es'?'Citas del mes':'Appointments this month'}</small></Link>
+      <Link to="/schedule" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Pacientes únicos (mes)':'Unique Patients (MTD)'}</span><strong>{orgLoading||loading?'…':stats.visitsMonth.toLocaleString()}</strong><small>{lang==='es'?'Pacientes únicos con citas este mes':'Unique patients with visits this month'}</small></Link>
       <Link to="/optical" className="oc-home-kpi"><span><Glasses size={19}/>{lang==='es'?'Órdenes ópticas (mes)':'Optical Orders (MTD)'}</span><strong>{orgLoading||loading?'…':stats.ordersMonth.toLocaleString()}</strong><small>{lang==='es'?'Órdenes del mes':'Orders this month'}</small></Link>
       {canSeeBilling?<Link to="/billing" className="oc-home-kpi mint"><span><CircleDollarSign size={19}/>{lang==='es'?'Cobros del mes':'Billing Collected (MTD)'}</span><strong>{orgLoading||loading?'…':fmtMoney(collected)}</strong><small>{lang==='es'?'Pagos registrados':'Recorded payments this month'}</small></Link>:
       <Link to="/patients" className="oc-home-kpi mint"><span><Users size={19}/>{lang==='es'?'Pacientes':'Patients'}</span><strong>{orgLoading||loading?'…':stats.patients.toLocaleString()}</strong><small>{lang==='es'?'Pacientes del consultorio':'Practice patients'}</small></Link>}
     </div>
     <div className="oc-home-row oc-home-two">
       <section className="oc-home-card"><header><h2>{lang==='es'?'Citas de hoy':"Today's Appointments"}</h2><Link to="/schedule">{lang==='es'?'Ver agenda':'View Schedule'} <ArrowUpRight size={13}/></Link></header><div className="oc-home-appointments">{appointments.length?appointments.map((a:any)=><Link to="/schedule" className="oc-home-appt" key={String(a.id)}><time>{fmtTime(a.starts_at)}</time><b>{patientNames[String(a.patient_id)]||(lang==='es'?'Paciente':'Patient')}</b><span>{String(a.appointment_type||'Eye exam')}</span><em>{localized(a.status,lang)}</em></Link>):<div className="oc-home-empty">{lang==='es'?'No hay citas para hoy':'No appointments today'}</div>}</div></section>
-      <section className="oc-home-card"><header><h2>{lang==='es'?'Volumen de pacientes':'Patient Volume'}</h2><span>{lang==='es'?'Últimos 6 meses':'Last 6 Months'}</span></header><div className="oc-home-volume"><svg viewBox="0 0 395 165" preserveAspectRatio="none" role="img" aria-label={lang==='es'?'Tendencia mensual de citas':'Monthly appointment volume trend'}><line x1="24" y1="27" x2="370" y2="27" stroke="#ecebf7" strokeDasharray="4 4"/><line x1="24" y1="80" x2="370" y2="80" stroke="#ecebf7" strokeDasharray="4 4"/><line x1="24" y1="137" x2="370" y2="137" stroke="#ecebf7" strokeDasharray="4 4"/><polygon points={'24,145 '+volPoints+' 369,145'} fill="#b39af5" opacity=".18"/><polyline points={volPoints} fill="none" stroke="#7846e9" strokeWidth="3" strokeLinecap="round"/>{volumes.map((v,j)=><circle key={j} cx={24+j*69} cy={137-110*v/maxVolume} r="4" fill="#794bea" stroke="white" strokeWidth="2"/>)}</svg><div className="oc-home-month-labels">{months.map((m,j)=><span key={j}>{m.toLocaleDateString(lang==='es'?'es-US':'en-US',{month:'short'})}</span>)}</div></div></section>
+      <section className="oc-home-card"><header><h2>{lang==='es'?'Volumen de citas':'Appointment Volume'}</h2><span>{lang==='es'?'Últimos 6 meses':'Last 6 Months'}</span></header><div className="oc-home-volume"><svg viewBox="0 0 395 165" preserveAspectRatio="none" role="img" aria-label={lang==='es'?'Tendencia mensual de citas':'Monthly appointment volume trend'}><line x1="24" y1="27" x2="370" y2="27" stroke="#ecebf7" strokeDasharray="4 4"/><line x1="24" y1="80" x2="370" y2="80" stroke="#ecebf7" strokeDasharray="4 4"/><line x1="24" y1="137" x2="370" y2="137" stroke="#ecebf7" strokeDasharray="4 4"/><polygon points={'24,145 '+volPoints+' 369,145'} fill="#b39af5" opacity=".18"/><polyline points={volPoints} fill="none" stroke="#7846e9" strokeWidth="3" strokeLinecap="round"/>{volumes.map((v,j)=><circle key={j} cx={24+j*69} cy={137-110*v/maxVolume} r="4" fill="#794bea" stroke="white" strokeWidth="2"/>)}</svg><div className="oc-home-month-labels">{months.map((m,j)=><span key={j}>{m.toLocaleDateString(lang==='es'?'es-US':'en-US',{month:'short'})}</span>)}</div></div></section>
     </div>
     <div className="oc-home-row oc-home-three">
       <section className="oc-home-card"><header><h2>{lang==='es'?'Órdenes ópticas':'Optical Orders'}</h2><Link to="/optical" aria-label="Open optical orders"><ArrowUpRight size={15}/></Link></header><div className="oc-home-big">{stats.ordersTotal.toLocaleString()} <small>{lang==='es'?'Órdenes recientes':'Recent orders'}</small></div>{[{k:lang==='es'?'Entregadas':'Dispensed',v:opticalDone},{k:lang==='es'?'Listas':'Ready',v:opticalReady},{k:lang==='es'?'En proceso':'In progress',v:opticalPending}].map((item,i)=><div className="oc-home-order" key={i}><span>{item.k}</span><div><i style={{width:String(Math.round(100*item.v/Math.max(1,orders.length)))+'%'}}/></div><b>{item.v}</b></div>)}</section>
