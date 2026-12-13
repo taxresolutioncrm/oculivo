@@ -194,6 +194,8 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
   const [channelsLoading,setChannelsLoading] = useState(false)
   const [messagesLoading,setMessagesLoading] = useState(false)
   const [messageLimit,setMessageLimit] = useState(200)
+  const messageLimitRef = useRef(messageLimit)
+  messageLimitRef.current = messageLimit
   const channelsRequest = useRef(0)
   const messagesRequest = useRef(0)
 
@@ -218,7 +220,7 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
     const started=performance.now()
     if (!org || !id) { setMessages([]);setMessagesLoading(false);return }
     setMessagesLoading(true)
-    const result = await supabase.from('team_messages').select('*').eq('organization_id',org.organizationId).eq('channel_id',id).order('created_at',{ascending:false}).limit(messageLimit)
+    const result = await supabase.from('team_messages').select('*').eq('organization_id',org.organizationId).eq('channel_id',id).order('created_at',{ascending:false}).limit(messageLimitRef.current)
     if (request!==messagesRequest.current) return
     setMessagesLoading(false)
     console.info('[Oculivo chat] active conversation loaded in '+Math.round(performance.now()-started)+'ms')
@@ -226,7 +228,7 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
     else {setError('');setMessages(((result.data || []) as Row[]).reverse())}
   }
 
-  useEffect(()=>{channelsRequest.current++;messagesRequest.current++;setChannels([]);setChannelId('');setMessages([]);void loadChannels();return()=>{channelsRequest.current++;messagesRequest.current++}},[org?.organizationId])
+  useEffect(()=>{channelsRequest.current++;messagesRequest.current++;setChannels([]);setChannelId('');setMessages([]);setBody('');setNewChannel('');setMessageLimit(200);void loadChannels();return()=>{channelsRequest.current++;messagesRequest.current++}},[org?.organizationId])
   useEffect(()=>{messagesRequest.current++;setMessages([]);setMessageLimit(200)},[channelId,org?.organizationId])
   useEffect(()=>{void loadMessages(channelId)},[channelId,org?.organizationId,messageLimit])
 
