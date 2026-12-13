@@ -5,7 +5,7 @@ Oculivo is RomyLabs practice management software for optometry, ophthalmology, a
 - Production app: https://app.oculivo.com
 - Marketing: https://oculivo.com
 - Backend: Supabase project `czejdbdwaumbdepiswcu`
-- Deployment target: Cloudflare Pages
+- Deployment target: Cloudflare Workers Builds via native Git integration (`oculivo` Worker)
 - GitHub Actions: intentionally unused
 
 ## Edge Function secrets
