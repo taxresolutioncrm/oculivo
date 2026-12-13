@@ -137,3 +137,12 @@ check(floating.includes('bottom:calc(119px + env(safe-area-inset-bottom,0px))')&
   floating.includes('bottom:calc(115px + env(safe-area-inset-bottom,0px))')&&
   floating.includes('top:auto;'),
   'Compact AI panel stays above the unchanged floating button stack on desktop and mobile')
+
+check(live.includes('const messageLimitRef = useRef(messageLimit)')&&
+  live.includes('messageLimitRef.current = messageLimit')&&
+  live.includes('.limit(messageLimitRef.current)')&&
+  live.includes('setMessageLimit(v=>v+200)'),
+  'Realtime reload retains the active history page limit instead of truncating older messages')
+check(live.includes("setBody('');setNewChannel('');setMessageLimit(200)")&&
+  live.includes('setChannelId(\'\');setMessages([])'),
+  'Switching practices clears chat drafts and selected conversation to avoid cross-office draft leakage')
