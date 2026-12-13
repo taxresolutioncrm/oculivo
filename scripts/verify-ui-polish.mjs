@@ -137,3 +137,28 @@ check(floating.includes('bottom:calc(119px + env(safe-area-inset-bottom,0px))')&
   floating.includes('bottom:calc(115px + env(safe-area-inset-bottom,0px))')&&
   floating.includes('top:auto;'),
   'Compact AI panel stays above the unchanged floating button stack on desktop and mobile')
+
+check(live.includes('const messageLimitRef = useRef(messageLimit)')&&
+  live.includes('messageLimitRef.current = messageLimit')&&
+  live.includes('.limit(messageLimitRef.current)')&&
+  live.includes('setMessageLimit(v=>v+200)'),
+  'Realtime reload retains the active history page limit instead of truncating older messages')
+check(live.includes("setBody('');setNewChannel('');setMessageLimit(200)")&&
+  live.includes('setChannelId(\'\');setMessages([])'),
+  'Switching practices clears chat drafts and selected conversation to avoid cross-office draft leakage')
+
+check(app.includes('<TeamChat key={selectedOrg?.id} session={session} lang={lang} embedded active={chatOpen}/>')&&
+  live.includes('active?:boolean')&&live.includes('if (!active || !org?.organizationId || !channelId) return')&&
+  live.includes('},[org?.organizationId,channelId,active])'),
+  'Hidden Team Chat stops realtime listeners while preserving its mounted state')
+check(live.includes('if(active&&org?.organizationId&&channels.length)void loadChannels()')&&
+  live.includes('if(active&&org?.organizationId&&channelId)void loadMessages(channelId)'),
+  'Reopening Team Chat refreshes its authorized channel list and active conversation')
+
+check(live.includes('let subscriptionActive = true')&&
+  live.includes('subscriptionActive = false')&&
+  !live.includes('if (!active || !org?.organizationId || !channelId) return\n    let active = true'),
+  'Realtime effect uses a distinct subscription lifecycle flag without shadowing the active prop')
+
+check(['<LiveOverview key={selectedOrg?.id','<EmailBlastPage key={selectedOrg?.id','<ESignaturesPage key={selectedOrg?.id','<LiveModulePage key={selectedOrg?.id','<SearchOverlay key={selectedOrg?.id','<AssistantDrawer key={selectedOrg?.id'].every(marker=>app.includes(marker)),
+  'All tenant-sensitive route components reset state when the active practice changes')
