@@ -318,7 +318,7 @@ function Shell({session}:{session:Session}){
             <button type="button" onClick={()=>{setChatOpen(false);navigate('/team-chat')}}>{lang==='es'?'Página completa':'Full Page'}</button>
             <button type="button" aria-label={lang==='es'?'Cerrar chat':'Close Chat'} onClick={()=>setChatOpen(false)}><X size={19}/></button>
           </div></header>
-          <div className="oculivo-chat-panel-content"><TeamChat key={selectedOrg?.id} session={session} lang={lang} embedded/></div>
+          <div className="oculivo-chat-panel-content"><TeamChat key={selectedOrg?.id} session={session} lang={lang} embedded active={chatOpen}/></div>
         </section>
       </div>}
     </div>}
