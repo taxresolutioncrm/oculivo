@@ -239,7 +239,7 @@ export function TeamChat({session,lang,embedded=false,active=true}:{session:Sess
   // PostgreSQL RLS remains the authoritative authorization boundary.
   useEffect(()=>{
     if (!active || !org?.organizationId || !channelId) return
-    let active = true
+    let subscriptionActive = true
     let refreshTimer:ReturnType<typeof setTimeout>|undefined
     const subscription = supabase
       .channel(`oculivo-team-messages-${org.organizationId}-${channelId}`)
@@ -249,13 +249,13 @@ export function TeamChat({session,lang,embedded=false,active=true}:{session:Sess
         table:'team_messages',
         filter:`channel_id=eq.${channelId}`
       },()=>{
-        if (!active) return
+        if (!subscriptionActive) return
         if (refreshTimer) clearTimeout(refreshTimer)
-        refreshTimer=setTimeout(()=>{if(active)void loadMessages(channelId)},180)
+        refreshTimer=setTimeout(()=>{if(subscriptionActive)void loadMessages(channelId)},180)
       })
       .subscribe()
     return ()=>{
-      active = false
+      subscriptionActive = false
       if (refreshTimer) clearTimeout(refreshTimer)
       void supabase.removeChannel(subscription)
     }
