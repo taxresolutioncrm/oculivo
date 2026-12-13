@@ -182,7 +182,7 @@ function GenericLivePage({path,title,description,session,lang}:{path:string;titl
   </section>
 }
 
-export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en'|'es';embedded?:boolean}) {
+export function TeamChat({session,lang,embedded=false,active=true}:{session:Session;lang:'en'|'es';embedded?:boolean;active?:boolean}) {
   const {org,error:orgError,loading:orgLoading} = useOrg(session)
   const [channels,setChannels] = useState<Row[]>([])
   const [channelId,setChannelId] = useState('')
@@ -228,14 +228,17 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
     else {setError('');setMessages(((result.data || []) as Row[]).reverse())}
   }
 
-  useEffect(()=>{channelsRequest.current++;messagesRequest.current++;setChannels([]);setChannelId('');setMessages([]);setBody('');setNewChannel('');setMessageLimit(200);void loadChannels();return()=>{channelsRequest.current++;messagesRequest.current++}},[org?.organizationId])
+  useEffect(()=>{channelsRequest.current++;messagesRequest.current++;setChannels([]);setChannelId('');setMessages([]);setBody('');setNewChannel('');setMessageLimit(200);if(active)void loadChannels();return()=>{channelsRequest.current++;messagesRequest.current++}},[org?.organizationId])
+  // Keep drafts and selection mounted when the panel closes, but resume fresh channels and messages on reopening.
+  useEffect(()=>{if(active&&org?.organizationId&&channels.length)void loadChannels()},[active])
+  useEffect(()=>{if(active&&org?.organizationId&&channelId)void loadMessages(channelId)},[active])
   useEffect(()=>{messagesRequest.current++;setMessages([]);setMessageLimit(200)},[channelId,org?.organizationId])
   useEffect(()=>{void loadMessages(channelId)},[channelId,org?.organizationId,messageLimit])
 
   // Live updates are scoped to the active practice and channel.
   // PostgreSQL RLS remains the authoritative authorization boundary.
   useEffect(()=>{
-    if (!org?.organizationId || !channelId) return
+    if (!active || !org?.organizationId || !channelId) return
     let active = true
     let refreshTimer:ReturnType<typeof setTimeout>|undefined
     const subscription = supabase
@@ -256,17 +259,17 @@ export function TeamChat({session,lang,embedded=false}:{session:Session;lang:'en
       if (refreshTimer) clearTimeout(refreshTimer)
       void supabase.removeChannel(subscription)
     }
-  },[org?.organizationId,channelId])
+  },[org?.organizationId,channelId,active])
 
   // Channel memberships may change between visits. Reload the accessible
   // channel inventory when the tab regains focus without requiring an
   // additional publication on team_channels.
   useEffect(()=>{
-    if (!org?.organizationId) return
+    if (!active || !org?.organizationId) return
     const refresh = ()=>{ if (document.visibilityState === 'visible') void loadChannels() }
     document.addEventListener('visibilitychange',refresh)
     return ()=>document.removeEventListener('visibilitychange',refresh)
-  },[org?.organizationId])
+  },[org?.organizationId,active])
 
 
   async function createChannel(name='general') {
