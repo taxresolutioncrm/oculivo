@@ -325,7 +325,7 @@ function Shell({session}:{session:Session}){
     {canUseAssistant&&<button type="button" className="oculivo-ai-fab" aria-label={assistantOpen?(lang==='es'?'Cerrar asistente de IA':'Close AI Assistant'):(lang==='es'?'Abrir asistente de IA':'Open AI Assistant')} aria-expanded={assistantOpen} onClick={toggleAi}>
       <Sparkles size={20}/><span>AI</span>
     </button>}
-    {canUseAssistant&&<AssistantDrawer session={session} lang={lang} open={assistantOpen} organizationId={selectedOrg?.id || ""} onClose={()=>setAssistantOpen(false)}/>}
+    {canUseAssistant&&<AssistantDrawer key={selectedOrg?.id || "no-practice"} session={session} lang={lang} open={assistantOpen} organizationId={selectedOrg?.id || ""} onClose={()=>setAssistantOpen(false)}/>}
 
     {open&&<div className="overlay" onClick={()=>setOpen(false)}/>}
   </div>
