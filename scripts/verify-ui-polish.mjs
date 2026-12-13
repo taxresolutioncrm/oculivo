@@ -159,3 +159,6 @@ check(live.includes('let subscriptionActive = true')&&
   live.includes('subscriptionActive = false')&&
   !live.includes('if (!active || !org?.organizationId || !channelId) return\n    let active = true'),
   'Realtime effect uses a distinct subscription lifecycle flag without shadowing the active prop')
+
+check(['<LiveOverview key={selectedOrg?.id','<EmailBlastPage key={selectedOrg?.id','<ESignaturesPage key={selectedOrg?.id','<LiveModulePage key={selectedOrg?.id','<SearchOverlay key={selectedOrg?.id','<AssistantDrawer key={selectedOrg?.id'].every(marker=>app.includes(marker)),
+  'All tenant-sensitive route components reset state when the active practice changes')
