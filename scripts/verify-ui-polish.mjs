@@ -154,3 +154,8 @@ check(app.includes('<TeamChat key={selectedOrg?.id} session={session} lang={lang
 check(live.includes('if(active&&org?.organizationId&&channels.length)void loadChannels()')&&
   live.includes('if(active&&org?.organizationId&&channelId)void loadMessages(channelId)'),
   'Reopening Team Chat refreshes its authorized channel list and active conversation')
+
+check(live.includes('let subscriptionActive = true')&&
+  live.includes('subscriptionActive = false')&&
+  !live.includes('if (!active || !org?.organizationId || !channelId) return\n    let active = true'),
+  'Realtime effect uses a distinct subscription lifecycle flag without shadowing the active prop')
