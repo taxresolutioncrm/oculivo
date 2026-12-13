@@ -146,3 +146,11 @@ check(live.includes('const messageLimitRef = useRef(messageLimit)')&&
 check(live.includes("setBody('');setNewChannel('');setMessageLimit(200)")&&
   live.includes('setChannelId(\'\');setMessages([])'),
   'Switching practices clears chat drafts and selected conversation to avoid cross-office draft leakage')
+
+check(app.includes('<TeamChat key={selectedOrg?.id} session={session} lang={lang} embedded active={chatOpen}/>')&&
+  live.includes('active?:boolean')&&live.includes('if (!active || !org?.organizationId || !channelId) return')&&
+  live.includes('},[org?.organizationId,channelId,active])'),
+  'Hidden Team Chat stops realtime listeners while preserving its mounted state')
+check(live.includes('if(active&&org?.organizationId&&channels.length)void loadChannels()')&&
+  live.includes('if(active&&org?.organizationId&&channelId)void loadMessages(channelId)'),
+  'Reopening Team Chat refreshes its authorized channel list and active conversation')
